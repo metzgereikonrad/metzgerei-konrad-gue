@@ -280,3 +280,12 @@ a[href^="tel:"]{white-space:nowrap}
   .js .menue.offen{max-height:calc(100vh - 8.5rem)}
   .insta{padding-block:.4rem}
 }
+
+/* Interne Seite: Bild und Text für Instagram */
+.insta-post{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr);gap:1.2rem 1.8rem;margin-top:1.8rem;align-items:start}
+.insta-post canvas{display:block;width:100%;height:auto;border:1px solid var(--linie)}
+.insta-post label{margin-top:.7rem}
+.insta-post textarea{font-size:1rem}
+.insta-post .knoepfe{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1rem}
+.insta-post .knopf{margin-top:0}
+@media (max-width:40rem){.insta-post{grid-template-columns:minmax(0,1fr)}.insta-post canvas{max-width:22rem}}
