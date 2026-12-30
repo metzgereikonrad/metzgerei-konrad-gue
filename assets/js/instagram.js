@@ -23,20 +23,18 @@
   function klein(t) { return t.charAt(0).toLowerCase() + t.slice(1); }
 
   /* ---------- Text ---------- */
+  /* „a, b und c“ */
+  function reihe(l) { return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " und " + l[l.length - 1]; }
+  /* Nennt Zeiträume und Inhalt, aber keine einzelnen Angebote: die stehen im Bild */
   function beitragstext(d) {
-    var z = ["Unser neues Wochenblatt ist da!"];
-    d.wochen.forEach(function (w) {
-      z.push("", "Angebote " + klein(zeitraum(w)) + ":");
-      w.angebote.forEach(function (a) {
-        z.push("▪️ " + a.name + (a.zusatz ? " (" + a.zusatz + ")" : "") + ": " + a.menge + " " + a.preis);
-      });
+    var immer = d.immer || [], tage = ["Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"].filter(function (t) {
+      return immer.some(function (g) { return g.wann.indexOf(t) >= 0; });
     });
-    if ((d.immer || []).length) {
-      z.push("", "Warme Gerichte, bitte vorbestellen:");
-      d.immer.forEach(function (g) { z.push("▪️ " + g.wann + ": " + g.name); });
-    }
-    (d.hinweis || []).forEach(function (h) { z.push("", h); });
-    z.push("", "Solange der Vorrat reicht.", "", "Metzgerei Konrad, Rimparer Str. 4, 97261 Güntersleben", "Telefon 09365 / 2069251", "",
+    var satz = "Im Bild findest du unsere Angebote " + reihe(d.wochen.map(function (w) { return klein(zeitraum(w)); }));
+    if (immer.length) satz += ", dazu die warmen Gerichte" + (tage.length ? " für " + reihe(tage) : "");
+    var z = ["Unser neues Wochenblatt ist da! 🥩", "", satz + ".", ""];
+    if (immer.length) z.push("Warme Gerichte bitte vorbestellen: 09365 / 2069251", "");
+    z.push("Metzgerei Konrad, Rimparer Str. 4, Güntersleben", "Solange der Vorrat reicht.", "",
       "#metzgereikonrad #güntersleben #metzgerei #wochenangebote #handwerk");
     return z.join("\n");
   }
@@ -143,7 +141,7 @@
     var box = neu("div", "", "insta-post"), bild = zeichnen(d), rechts = neu("div"), name = "Wochenblatt-" + d.wochen[0].von + ".jpg";
     var feld = neu("textarea"), l = neu("label", "Text zum Beitrag"), m = neu("p", "", "klein"), knoepfe = neu("div", "", "knoepfe");
     feld.id = "insta-text";
-    feld.rows = 16;
+    feld.rows = 12;
     feld.value = beitragstext(d);
     l.htmlFor = feld.id;
     m.setAttribute("role", "status");
