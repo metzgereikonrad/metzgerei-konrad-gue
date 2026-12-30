@@ -6,7 +6,7 @@ Die Seite besteht aus einfachen HTML-Dateien und läuft über GitHub Pages. Es m
 
 ## Neues Wochenblatt einstellen
 
-**Am einfachsten über die Website:** `https://metzgerei-konrad-gue.de/wochenblatt-hochladen.html` öffnen, PDF auswählen,
+**Am einfachsten über die Website:** `https://metzgerei-konrad-gue.de/einstellungen.html` öffnen, PDF auswählen,
 Angaben prüfen, veröffentlichen. Nötig sind der Name des Repositorys und ein Zugangsschlüssel von GitHub (Fine-grained token,
 nur dieses Repository, Berechtigung „Contents: Read and write“). Die Anleitung steht auf der Seite. Der Schlüssel darf nie im
 Repository gespeichert werden. Die Seite ist nicht verlinkt und für Suchmaschinen gesperrt.
@@ -53,13 +53,13 @@ Programmen die vier Daten eintippen, zum Beispiel `12.01.2027`.
 
 ## Gelben Hinweis und Betriebsurlaub ändern
 
-Auf `wochenblatt-hochladen.html` (Seite „Einstellungen“) im Abschnitt „Gelber Hinweis“: Haken setzen oder entfernen, Text eingeben, speichern.
+Auf `einstellungen.html` (Seite „Einstellungen“) im Abschnitt „Gelber Hinweis“: Haken setzen oder entfernen, Text eingeben, speichern.
 Nach dem letzten geschlossenen Tag verschwindet er von selbst. Solange er angezeigt wird, ist der Balken mit dem
 Öffnungsstatus ausgeblendet. Gespeichert wird in `assets/js/hinweis.js`.
 
 ## Öffnungszeiten ändern
 
-Auf `wochenblatt-hochladen.html` (Seite „Einstellungen“) im Abschnitt „Öffnungszeiten“. Beim Speichern werden
+Auf `einstellungen.html` (Seite „Einstellungen“) im Abschnitt „Öffnungszeiten“. Beim Speichern werden
 `assets/js/einstellungen.js` und die festen Tabellen in `index.html` und `kontakt.html` angepasst.
 
 Bayerische Feiertage sind berücksichtigt. An Heiligabend und Silvester bittet die Seite um einen kurzen Anruf, wenn der Tag sonst geöffnet wäre.
@@ -80,7 +80,7 @@ laden alle Besucher sofort die neue Fassung.
 | `assets/js/hinweis.js` | gelber Hinweis, über die interne Seite geändert |
 | `assets/js/seite.js` | Menü, Öffnungsstatus, Preistabellen, Rundgang |
 | `assets/js/wochenblatt.js` | Angebote, automatisch erzeugt |
-| `wochenblatt-hochladen.html`, `assets/js/hochladen.js` | interne Seite „Einstellungen“ für Wochenblatt, gelben Hinweis und Öffnungszeiten |
+| `einstellungen.html`, `assets/js/hochladen.js` | interne Seite „Einstellungen“ für Wochenblatt, gelben Hinweis und Öffnungszeiten |
 | `assets/js/pdf-lib.min.js` | liest die PDF vor dem Hochladen im Browser (MIT-Lizenz, Text daneben) |
 | `assets/wochenblatt/` | Ablage für die PDF |
 | `assets/images/`, `assets/fonts/` | Bilder und Schriften |
