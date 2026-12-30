@@ -1,0 +1,219 @@
+# Läuft, sobald im Ordner assets/wochenblatt eine PDF hochgeladen wird (Name egal):
+# erzeugt daraus das Bild und den Text für Startseite und Angebote.
+name: Wochenblatt übernehmen
+
+on:
+  push:
+    paths: ["assets/wochenblatt/*.pdf", "assets/wochenblatt/*.PDF"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: wochenblatt
+  cancel-in-progress: true
+
+jobs:
+  wochenblatt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: PDF-Werkzeuge installieren
+        run: sudo apt-get update -q && sudo apt-get install -yq poppler-utils python3-pypdf
+
+      - name: PDF aus assets/wochenblatt holen
+        run: |
+          shopt -s nullglob
+          ordner=assets/wochenblatt
+          # Eine neue PDF ersetzt die vorherige
+          for f in "$ordner"/*.pdf "$ordner"/*.PDF; do
+            if [ "$f" != "$ordner/wochenblatt.pdf" ]; then mv -f -- "$f" "$ordner/wochenblatt.pdf"; fi
+          done
+          if [ ! -f "$ordner/wochenblatt.pdf" ]; then echo "::error::Keine PDF in $ordner"; exit 1; fi
+          cp "$ordner/wochenblatt.pdf" wochenblatt.pdf
+
+      - name: Bild und Text erzeugen
+        shell: /usr/bin/python3 {0}
+        run: |
+          """Erzeugt aus wochenblatt.pdf das Bild und die Angebotsdaten für die Website.
+
+          Gelesen werden die Formularfelder der ausfüllbaren PDF. Unvollständige oder
+          unklare Angebote fehlen im Text und werden im Ablauf als Warnung gemeldet.
+          """
+          import datetime
+          import json
+          import re
+          import subprocess
+
+          from pypdf import PdfReader, PdfWriter
+          from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, FloatObject, NameObject
+
+          PDF = "wochenblatt.pdf"
+          OHNE_MARKIERUNG = "/tmp/wochenblatt-bild.pdf"
+          GRUNDLINIE = {"BB": 0.9}      # Feinabgleich der Zeilenhöhe in Punkt
+          BILD = "assets/images/wochenblatt"          # pdftoppm ergänzt .jpg
+          DATEN = "assets/js/wochenblatt.js"
+
+          def warnung(text):
+              print(f"::warning::{text}")
+
+
+          def datum(text):
+              m = re.fullmatch(r"(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4}|\d{2})", text)
+              try:
+                  jahr = int(m.group(3))
+                  return datetime.date(jahr + 2000 if jahr < 100 else jahr, int(m.group(2)), int(m.group(1))) if m else None
+              except ValueError:
+                  return None
+
+
+          def zeitraum(von, bis):
+              von, bis = datum(von), datum(bis)
+              return (von.isoformat(), bis.isoformat()) if von and bis and 0 <= (bis - von).days <= 14 else None
+
+
+          def preis(text):
+              m = re.fullmatch(r"(\d{1,3})[.,](\d{2})", re.sub(r"€|euro?|\s", "", text.lower()))
+              return f"{m.group(1)},{m.group(2)} €" if m else None
+
+
+          def feld_setzen(feld, schriften):
+              """Zeichnet den Text eines Feldes wie in der Druckansicht: gleiche Zeilenhöhe wie der feste Text daneben."""
+              m = re.search(r"/(\S+)\s+([\d.]+)\s+Tf(.*)", str(feld.get("/DA") or ""))
+              if not m or "/" + m.group(1) not in schriften:
+                  return
+              kuerzel, groesse, farbe = m.group(1), float(m.group(2)), m.group(3).strip()
+              schrift = schriften["/" + kuerzel].get_object()
+              erstes, breiten = int(schrift["/FirstChar"]), [float(b) for b in schrift["/Widths"]]
+              text = str(feld.get("/V") or "")
+              try:
+                  text.encode("cp1252")
+              except UnicodeEncodeError:
+                  return                                  # Sonderzeichen: Darstellung aus der PDF behalten
+              x0, y0, x1, y1 = [float(z) for z in feld["/Rect"]]
+              b, h = x1 - x0, y1 - y0
+
+              def laenge(t):
+                  return sum(breiten[c - erstes] for c in t.encode("cp1252") if 0 <= c - erstes < len(breiten)) * groesse / 1000
+
+              zeilen = [" ".join(text.split())]
+              if int(feld.get("/Ff") or 0) & 4096:         # mehrzeilig
+                  zeilen = []
+                  for absatz in re.split(r"[\r\n]+", text):
+                      zeile = ""
+                      for wort in absatz.split():
+                          if zeile and laenge(zeile + " " + wort) > b - 4:
+                              zeilen.append(zeile)
+                              zeile = wort
+                          else:
+                              zeile = (zeile + " " + wort).strip()
+                      zeilen.append(zeile)
+                  y = h - groesse * 1.18
+              else:
+                  if laenge(zeilen[0]) > b - 4:
+                      groesse *= (b - 4) / laenge(zeilen[0])
+                  y = (h - groesse * 0.66) / 2 + GRUNDLINIE.get(kuerzel, 0)
+              teile = [f"q BT /{kuerzel} {groesse:.2f} Tf {farbe}".encode()]
+              for i, zeile in enumerate(zeilen):
+                  x = {1: (b - laenge(zeile)) / 2, 2: b - 2 - laenge(zeile)}.get(int(feld.get("/Q") or 0), 2)
+                  roh = zeile.encode("cp1252")
+                  for z in (b"\\", b"(", b")"):
+                      roh = roh.replace(z, b"\\" + z)
+                  teile.append(f"1 0 0 1 {x:.2f} {y - i * groesse * 1.2:.2f} Tm (".encode() + roh + b") Tj")
+              form = DecodedStreamObject()
+              form.set_data(b"\n".join(teile) + b"\nET Q")
+              form.update({
+                  NameObject("/Type"): NameObject("/XObject"), NameObject("/Subtype"): NameObject("/Form"),
+                  NameObject("/BBox"): ArrayObject([FloatObject(0), FloatObject(0), FloatObject(b), FloatObject(h)]),
+                  NameObject("/Resources"): DictionaryObject({NameObject("/Font"): schriften})})
+              return form
+
+
+          def bild():
+              """Bild der ersten Seite wie im Druck, ohne die blaue Markierung der Felder."""
+              datei = PdfWriter(clone_from=PDF)
+              seite = datei.pages[0]
+              formular = datei._root_object.get("/AcroForm")
+              if formular and "/Annots" in seite:
+                  formular = formular.get_object()
+                  formular.pop("/NeedAppearances", None)
+                  schriften = formular.get("/DR", DictionaryObject()).get_object().get("/Font", DictionaryObject()).get_object()
+                  felder = ArrayObject(a for a in seite["/Annots"].get_object() if a.get_object().get("/Subtype") == "/Widget")
+                  for a in felder:
+                      form = feld_setzen(a.get_object(), schriften)
+                      if form is not None:
+                          a.get_object()[NameObject("/AP")] = DictionaryObject({NameObject("/N"): datei._add_object(form)})
+                  seite[NameObject("/Annots")] = felder
+              datei.write(OHNE_MARKIERUNG)
+              subprocess.run(["pdftoppm", "-f", "1", "-singlefile", "-jpeg", "-jpegopt", "quality=82",
+                              "-scale-to", "2200", OHNE_MARKIERUNG, BILD], check=True)
+
+
+          def lesen():
+              felder = PdfReader(PDF).get_fields() or {}
+              if "w1_name1" not in felder:
+                  warnung("Keine ausfüllbaren Felder gefunden. Bitte die PDF speichern, nicht als neue PDF drucken. "
+                          "Die Website zeigt nur das Bild und einen neutralen Satz.")
+                  return {}
+
+              def wert(name):
+                  return re.sub(r"\s+", " ", str(felder.get(name, {}).get("/V") or "")).strip()
+
+              wochen = []
+              for w in (1, 2):
+                  angebote = []
+                  for i in range(1, 9):
+                      name, betrag = wert(f"w{w}_name{i}"), wert(f"w{w}_preis{i}")
+                      if not name and not betrag:
+                          continue
+                      if not name or not preis(betrag) or not wert(f"w{w}_menge{i}"):
+                          warnung(f"{w}. Woche, Angebot {i} ({name or 'ohne Name'}): Name, Menge oder Preis fehlt oder ist unklar.")
+                          continue
+                      angebote.append({"name": name, "menge": wert(f"w{w}_menge{i}"), "preis": preis(betrag),
+                                       "zusatz": wert(f"w{w}_zusatz{i}")})
+                  tage = zeitraum(wert(f"von{w}"), wert(f"bis{w}"))
+                  if angebote and not tage:
+                      warnung(f"Zeitraum der {w}. Woche fehlt oder ist unklar (Schreibweise: 12.01.2027). Die Woche fehlt auf der Website.")
+                  elif angebote:
+                      wochen.append({"von": tage[0], "bis": tage[1], "angebote": angebote})
+              wochen.sort(key=lambda x: x["von"])
+              if len(wochen) == 2 and wochen[0]["bis"] >= wochen[1]["von"]:
+                  warnung("Die beiden Wochen überschneiden sich. Bitte die Zeiträume prüfen.")
+              if not wochen:
+                  return {}
+              immer = [{"wann": wert(f"warm{i}_wann"), "name": wert(f"warm{i}_name"), "vorbestellen": True}
+                       for i in (1, 2, 3) if wert(f"warm{i}_wann") and wert(f"warm{i}_name")]
+              hinweis = wert("hinweis")
+              return {"wochen": wochen, "immer": immer, "hinweis": [hinweis] if hinweis else []}
+
+
+          def main():
+              bild()
+              daten = lesen()
+              with open(DATEN, "w", encoding="utf-8") as f:
+                  f.write("/* Wird aus wochenblatt.pdf erzeugt. Korrekturen hier gelten bis zur nächsten PDF. */\n"
+                          "window.WOCHENBLATT = " + json.dumps(daten, ensure_ascii=False, indent=2) + ";\n")
+              print(json.dumps(daten, ensure_ascii=False, indent=1))
+
+
+          main()
+
+      - name: Speichern und Website neu veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -f wochenblatt.pdf
+          git add -A
+          if git diff --cached --quiet; then echo "Keine Änderung"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Wochenblatt aus PDF übernommen"
+          git pull --rebase
+          git push
+          # Automatische Commits lösen keine Veröffentlichung aus, daher hier anstoßen
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" \
+            || echo "::warning::Gespeichert, aber die Veröffentlichung ließ sich nicht anstoßen."
