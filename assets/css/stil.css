@@ -1,7 +1,6 @@
 /* Schriften liegen auf dem eigenen Server (kein Google Fonts) */
 @font-face{font-family:"Bitter";src:url("../fonts/bitter-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Source Sans 3";src:url("../fonts/source-sans-3-latin-wght-normal.woff2") format("woff2");font-weight:200 900;font-display:swap}
-@font-face{font-family:"Oleo Script";src:url("../fonts/oleo-script-latin-400-normal.woff2") format("woff2");font-display:swap}
 
 /* Farben: Leinen als Grund, dunkles Graubraun, Bordeaux der Schürze als Akzent */
 :root{
@@ -39,10 +38,8 @@ a:hover{text-decoration-thickness:2px}
 /* Kopf */
 .kopf{background:var(--hell);position:sticky;top:0;z-index:10}
 .kopf>.innen{display:flex;align-items:center;gap:1rem 2rem;min-height:5.5rem}
-.marke{display:flex;align-items:center;gap:.8rem;text-decoration:none;color:var(--braun);margin-right:auto}
-.marke img{width:49px;height:56px}
-.marke b{display:block;font:400 1.7rem/1.1 "Oleo Script",cursive}
-.marke small{display:block;font-size:.95rem;line-height:1.3;color:var(--leise)}
+.marke{display:flex;align-items:center;text-decoration:none;margin-right:auto}
+.marke img{width:auto;height:64px}
 .menue{display:flex;gap:.25rem 1.6rem;align-items:center}
 .menue a{color:var(--text);text-decoration:none;font-weight:600;padding:.6rem 0;border-bottom:3px solid transparent}
 .menue a:hover{border-color:var(--linie)}
@@ -195,8 +192,8 @@ table.zeiten{border-collapse:collapse;width:100%;max-width:30rem;margin-top:1.2r
   .fuss .innen{grid-template-columns:minmax(0,1fr)}
   .thekenbild img{aspect-ratio:3/2}
 }
-@media (max-width:26rem){.marke b{font-size:1.4rem}.marke img{width:42px;height:48px}.marke small{font-size:.875rem}}
-@media (max-width:22rem){.kopf>.innen{gap:.5rem}.marke{gap:.5rem}.marke b{font-size:1.2rem}.marke img{width:35px;height:40px}.marke small{font-size:.8rem}}
+@media (max-width:26rem){.marke img{height:50px}}
+@media (max-width:22rem){.kopf>.innen{gap:.5rem}.marke img{height:42px}}
 @media print{.kopf{position:static}.nach-oben{display:none!important}.kopf .menue,.saum,.fuss,.karo,.menue-knopf{display:none!important}}
 .abstand{margin:1.2rem 0 1rem}
 .rundgang{margin-top:1.8rem}
@@ -274,9 +271,7 @@ a[href^="tel:"]{white-space:nowrap}
 /* Quer gehaltenes Handy: Kopfzeile mit Balken möglichst flach */
 @media (max-height:30rem){
   .kopf>.innen{min-height:0;padding-block:.35rem}
-  .kopf .marke img{width:31px;height:35px}
-  .kopf .marke b{font-size:1.2rem}
-  .kopf .marke small{display:none}
+  .kopf .marke img{height:38px}
   .js .menue-knopf{padding:.5rem .8rem}
   .saum{height:7px}
   .kopf>.urlaub .innen,.kopf>.zustand .innen{padding-block:.2rem;font-size:1rem;line-height:1.4}
