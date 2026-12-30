@@ -45,7 +45,7 @@
     });
   }
   function pruefen(w) {
-    var feld = function (n) { return w[n] || ""; }, probleme = [], box = $("inhalt-pdf"), heute = new Date();
+    var feld = function (n) { return w[n] || ""; }, probleme = [], box = $("inhalt-pdf"), heute = new Date(), wochen = [], immer = [];
     heute.setHours(0, 0, 0, 0);
     box.textContent = "";
     if (!("w1_name1" in w)) {
@@ -53,7 +53,7 @@
     } else {
       var raster = box.appendChild(neu("div", "", "zwei")), enden = [];
       [1, 2].forEach(function (n) {
-        var von = datum(feld("von" + n)), bis = datum(feld("bis" + n)), zahl = 0;
+        var von = datum(feld("von" + n)), bis = datum(feld("bis" + n)), zahl = 0, angebote = [];
         var tab = neu("table", "", "preise");
         tab.appendChild(neu("caption", "Vom " + (feld("von" + n) || "?") + " bis " + (feld("bis" + n) || "?")));
         var tb = tab.appendChild(neu("tbody"));
@@ -62,6 +62,7 @@
           if (!name && !roh) continue;
           var ok = name && menge && preis(roh);
           if (!ok) probleme.push(n + ". Woche, Angebot " + i + " (" + (name || "ohne Namen") + "): Name, Menge oder Preis fehlt oder ist unklar. Das Angebot fehlt dann auf der Startseite.");
+          else angebote.push({ name: name, menge: menge, preis: preis(roh), zusatz: feld("w" + n + "_zusatz" + i) });
           var tr = tb.appendChild(neu("tr")), th = tr.appendChild(neu("th", name || "ohne Namen"));
           th.scope = "row";
           if (feld("w" + n + "_zusatz" + i)) th.appendChild(neu("small", feld("w" + n + "_zusatz" + i)));
@@ -77,15 +78,20 @@
           if (tage > 6) probleme.push(n + ". Woche: Der Zeitraum ist länger als eine Woche. Ist das gewollt?");
           if (bis < heute) probleme.push(n + ". Woche: Der Zeitraum ist schon vorbei.");
           enden.push([von, bis]);
+          if (angebote.length) wochen.push({ von: iso(von), bis: iso(bis), angebote: angebote });
         }
       });
       if (enden.length === 2 && enden[0][1] >= enden[1][0]) probleme.push("Die beiden Wochen überschneiden sich.");
+      [1, 2, 3].forEach(function (i) {
+        if (feld("warm" + i + "_wann") && feld("warm" + i + "_name")) immer.push({ wann: feld("warm" + i + "_wann"), name: feld("warm" + i + "_name") });
+      });
       if (feld("hinweis")) box.appendChild(neu("p", feld("hinweis"), "wichtig"));
     }
     var liste = $("probleme");
     liste.textContent = "";
     probleme.forEach(function (t) { liste.appendChild(neu("li", t)); });
     $("probleme-box").hidden = !probleme.length;
+    window.INSTAGRAM({ wochen: wochen, immer: immer, hinweis: feld("hinweis") ? [feld("hinweis")] : [] });
     $("pruefung").hidden = false;
   }
 
@@ -94,6 +100,7 @@
     $("pruefung").hidden = true;
     $("senden").disabled = true;
     melde("");
+    window.INSTAGRAM(f ? null : window.WOCHENBLATT);
     if (!f) return;
     if (f.size > MAX_MB * 1048576) return melde("Die Datei ist größer als " + MAX_MB + " MB.", "fehler");
     f.arrayBuffer().then(function (puffer) {
@@ -244,8 +251,9 @@
       bis: $("hinweis-bis").value
     };
   }
-  function heuteIso() {
-    var d = new Date(), z = function (n) { return ("0" + n).slice(-2); };
+  function heuteIso() { return iso(new Date()); }
+  function iso(d) {
+    var z = function (n) { return ("0" + n).slice(-2); };
     return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate());
   }
   function hinweisVorschau() {
@@ -380,5 +388,6 @@
     });
     window.addEventListener("beforeunload", function (e) { if (laeuft) e.preventDefault(); });
     if ($("pdf").files[0]) gewaehlt($("pdf").files[0]);
+    else window.INSTAGRAM(window.WOCHENBLATT);
   });
 })();
