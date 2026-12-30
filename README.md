@@ -51,6 +51,12 @@ Programmen die vier Daten eintippen, zum Beispiel `12.01.2027`.
 
 > Dieses Repository ist öffentlich. Das gilt auch für die PDF samt Dokumenteigenschaften wie dem Verfasser.
 
+## Wochenblatt bei Instagram posten
+
+Auf `einstellungen.html` die PDF auswählen. Im Abschnitt „Instagram“ erscheint das ganze Wochenblatt als Bild (1080 × 1440)
+mit passendem Text. Bild herunterladen oder am Handy teilen, Text kopieren, in Instagram einfügen. Die Seite sendet nichts an
+Instagram, gepostet wird von Hand.
+
 ## Gelben Hinweis und Betriebsurlaub ändern
 
 Auf `einstellungen.html` (Seite „Einstellungen“) im Abschnitt „Gelber Hinweis“: Haken setzen oder entfernen, Text eingeben, speichern.
@@ -67,7 +73,7 @@ Bayerische Feiertage sind berücksichtigt. An Heiligabend und Silvester bittet d
 Der Balken unter dem Menü zeigt danach automatisch an: grüner Punkt für geöffnet, gelber Punkt ab einer Stunde vor
 Ladenschluss, roter Punkt für geschlossen.
 
-Nach Änderungen an `stil.css`, `seite.js` oder `hochladen.js` die Nummer hinter `?v=` in den HTML-Dateien erhöhen, dann
+Nach Änderungen an `stil.css`, `seite.js`, `hochladen.js` oder `instagram.js` die Nummer hinter `?v=` in den HTML-Dateien erhöhen, dann
 laden alle Besucher sofort die neue Fassung.
 
 ## Aufbau
@@ -81,6 +87,7 @@ laden alle Besucher sofort die neue Fassung.
 | `assets/js/seite.js` | Menü, Öffnungsstatus, Preistabellen, Rundgang |
 | `assets/js/wochenblatt.js` | Angebote, automatisch erzeugt |
 | `einstellungen.html`, `assets/js/hochladen.js` | interne Seite „Einstellungen“ für Wochenblatt, gelben Hinweis und Öffnungszeiten |
+| `assets/js/instagram.js` | erzeugt auf der internen Seite Bild und Text für Instagram |
 | `assets/js/pdf-lib.min.js` | liest die PDF vor dem Hochladen im Browser (MIT-Lizenz, Text daneben) |
 | `assets/wochenblatt/` | Ablage für die PDF |
 | `assets/images/`, `assets/fonts/` | Bilder und Schriften |
