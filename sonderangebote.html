@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <!-- Technische Sperre: Der Browser lädt nur Dateien vom eigenen Server.
+       Einzige Ausnahme ist der 360°-Rundgang, und der erst nach einem Klick. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; frame-src https://www.google.com; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sonderangebote | Metzgerei Konrad</title>
+  <meta name="description" content="Aktuelle Wochenangebote, heiße Theke und Geschenkgutscheine der Metzgerei Konrad in Güntersleben.">
+  <link rel="canonical" href="https://metzgerei-konrad-gue.de/sonderangebote.html">
+  <link rel="icon" type="image/png" href="assets/images/favicon.png">
+  <link rel="stylesheet" href="assets/css/stil.css?v=15">
+  <script src="assets/js/einstellungen.js"></script>
+  <script src="assets/js/hinweis.js"></script>
+  <script src="assets/js/wochenblatt.js"></script>
+  <script src="assets/js/seite.js?v=15"></script>
+</head>
+<body class="unter">
+  <a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+
+  <header class="kopf">
+    <div class="innen">
+      <a class="marke" href="index.html">
+        <img src="assets/images/logo.png" alt="" width="121" height="138">
+        <span><b>Metzgerei Konrad</b><small>Inh. Oliver Junghardt</small></span>
+      </a>
+      <button class="menue-knopf" type="button" aria-controls="menue" aria-expanded="false"><span>Menü</span></button>
+      <nav class="menue" id="menue" aria-label="Hauptmenü">
+        <a href="index.html">Start</a>
+        <a href="sonderangebote.html" aria-current="page">Angebote</a>
+        <a href="catering.html">Catering</a>
+        <a href="karriere.html">Karriere</a>
+        <a href="kontakt.html">Kontakt</a>
+      </nav>
+      <a class="insta" href="https://www.instagram.com/metzgereikonrad.official/" target="_blank" rel="noopener noreferrer" aria-label="Instagram, öffnet in neuem Fenster">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9A5.5 5.5 0 0 1 16.5 22h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zm9 2h-9A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.5-.9a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"/></svg>
+      </a>
+    </div>
+    <div class="saum"></div>
+  </header>
+
+  <aside class="urlaub" data-urlaub hidden aria-label="Hinweis"><div class="innen"><p></p></div></aside>
+  <aside class="zustand" data-status hidden aria-label="Öffnungsstatus"><div class="innen"><p></p></div></aside>
+
+  <main id="inhalt">
+<section class="buehne">
+      <div class="schuerze">
+        <h1>Sonderangebote</h1>
+        <p>Was diese Woche günstig ist und was es sonst noch gibt.</p>
+      </div>
+      <figure class="karo"></figure>
+    </section>
+
+    <section class="teil">
+      <div class="innen">
+        <h2>Aktuelles Wochenblatt</h2>
+        <p class="klein abstand">Änderungen vorbehalten, solange der Vorrat reicht. Zum Vergrößern auf das Blatt tippen.</p>
+        <!-- Bild und Text entstehen automatisch aus wochenblatt.pdf, siehe README.md -->
+        <a class="blatt" href="assets/images/wochenblatt.jpg"><img src="assets/images/wochenblatt.jpg" alt="Aktuelles Wochenblatt der Metzgerei Konrad. Die Angebote der laufenden Woche stehen als Text auf der Startseite." data-wochenbild></a>
+      </div>
+    </section>
+
+    <section class="teil fliese">
+      <div class="innen angebot">
+        <article class="haupt">
+          <img src="assets/images/heisse-theke.webp" alt="Heiße Theke mit Braten, Frikadellen und belegten Brötchen" width="1288" height="966" loading="lazy">
+          <div class="text">
+            <h2>Heiße Theke am Samstag</h2>
+            <p>Jeden Samstag gibt es bei uns eine heiße Theke. Kommen Sie gerne vorbei.</p>
+          </div>
+        </article>
+        <div class="neben">
+          <article>
+            <img src="assets/images/geschenkgutschein.webp" alt="Geschenkgutschein der Metzgerei Konrad" width="691" height="298" loading="lazy">
+            <h3>Geschenkgutschein</h3>
+            <p>Genuss verschenken: mit unserem Gutschein für Spezialitäten aus der Metzgerei.</p>
+          </article>
+          <article>
+            <h3>Fragen zu Allergenen?</h3>
+            <p>Sprechen Sie uns an. Wir helfen bei Zutaten, Herkunft und Empfehlungen weiter, im Geschäft oder unter <a href="tel:+4993652069251">09365 / 2069251</a>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="fuss">
+    <div class="innen">
+      <address>
+        Metzgerei Konrad, Inh. Oliver Junghardt<br>
+        Rimparer Str. 4, 97261 Güntersleben
+      </address>
+      <address>
+        <a href="tel:+4993652069251">09365 / 2069251</a><br>
+        <a href="mailto:info@metzgerei-konrad-gue.de">info@metzgerei-konrad-gue.de</a>
+      </address>
+      <div>
+        <ul>
+          <li><a href="impressum.html">Impressum</a></li>
+          <li><a href="datenschutz.html">Datenschutz</a></li>
+          <li><a href="agb.html">AGB</a></li>
+          <li><a href="https://www.instagram.com/metzgereikonrad.official/" target="_blank" rel="noopener noreferrer">Instagram (neues Fenster)</a></li>
+        </ul>
+        <small>© 2026 Metzgerei Konrad</small>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <!-- Technische Sperre: Der Browser lädt nur Dateien vom eigenen Server.
+       Einzige Ausnahme ist GitHub, und das erst beim Hochladen. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Einstellungen | Metzgerei Konrad</title>
+  <meta name="description" content="Interne Seite für die Metzgerei.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="assets/images/favicon.png">
+  <link rel="stylesheet" href="assets/css/stil.css?v=14">
+  <script src="assets/js/einstellungen.js"></script>
+  <script src="assets/js/hinweis.js"></script>
+  <script src="assets/js/wochenblatt.js"></script>
+  <script src="assets/js/seite.js?v=14"></script>
+  <script src="assets/js/pdf-lib.min.js" defer></script>
+  <script src="assets/js/hochladen.js?v=14" defer></script>
+</head>
+<body class="unter">
+  <a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+
+  <header class="kopf">
+    <div class="innen">
+      <a class="marke" href="index.html">
+        <img src="assets/images/logo.png" alt="" width="121" height="138">
+        <span><b>Metzgerei Konrad</b><small>Inh. Oliver Junghardt</small></span>
+      </a>
+      <button class="menue-knopf" type="button" aria-controls="menue" aria-expanded="false"><span>Menü</span></button>
+      <nav class="menue" id="menue" aria-label="Hauptmenü">
+        <a href="index.html">Start</a>
+        <a href="sonderangebote.html">Angebote</a>
+        <a href="catering.html">Catering</a>
+        <a href="karriere.html">Karriere</a>
+        <a href="kontakt.html">Kontakt</a>
+      </nav>
+      <a class="insta" href="https://www.instagram.com/metzgereikonrad.official/" target="_blank" rel="noopener noreferrer" aria-label="Instagram, öffnet in neuem Fenster">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9A5.5 5.5 0 0 1 16.5 22h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zm9 2h-9A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.5-.9a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"/></svg>
+      </a>
+    </div>
+    <div class="saum"></div>
+  </header>
+
+  <aside class="urlaub" data-urlaub hidden aria-label="Hinweis"><div class="innen"><p></p></div></aside>
+  <aside class="zustand" data-status hidden aria-label="Öffnungsstatus"><div class="innen"><p></p></div></aside>
+
+  <main id="inhalt">
+<section class="buehne">
+      <div class="schuerze">
+        <h1>Einstellungen</h1>
+        <p>Interne Seite für die Metzgerei. Hier ändern Sie Wochenblatt, gelben Hinweis und Öffnungszeiten.</p>
+      </div>
+      <figure class="karo"></figure>
+    </section>
+
+    <section class="teil"><div class="innen">
+      <noscript><p>Zum Hochladen muss JavaScript eingeschaltet sein.</p></noscript>
+      <form class="formular" id="formular" autocomplete="on">
+        <div class="schritt">
+          <h2>Zugang</h2>
+          <label for="repo">Repository auf GitHub</label>
+          <input id="repo" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="name/repository" aria-describedby="repo-hilfe">
+          <p class="klein" id="repo-hilfe">Steht auf GitHub oben links, zum Beispiel name/metzgerei-konrad-gue</p>
+          <label for="schluessel">Zugangsschlüssel</label>
+          <input id="schluessel" name="password" type="password" autocomplete="current-password" aria-describedby="schluessel-hilfe">
+          <p class="klein" id="schluessel-hilfe">Beginnt mit github_pat_. Er geht nur an GitHub und wird auf dieser Seite nicht gespeichert.</p>
+        </div>
+
+        <div class="schritt">
+          <h2>Wochenblatt</h2>
+          <label for="pdf">Ausgefüllte PDF auswählen</label>
+          <input id="pdf" type="file" accept="application/pdf,.pdf">
+          <p class="klein">Die PDF nach dem Ausfüllen speichern, nicht drucken.</p>
+          <div id="pruefung" hidden aria-live="polite">
+            <div class="pruefen" id="probleme-box" hidden><h3>Bitte prüfen</h3><ul class="rauten" id="probleme"></ul></div>
+            <div id="inhalt-pdf"></div>
+          </div>
+          <button class="knopf" id="senden" type="submit" disabled>Wochenblatt veröffentlichen</button>
+          <div class="meldung" id="meldung" role="status" hidden></div>
+        </div>
+
+        <div class="schritt">
+          <h2>Gelber Hinweis</h2>
+          <p>Steht auf allen Seiten oben unter dem Menü, zum Beispiel bei Betriebsurlaub. Solange er angezeigt wird, ist der Balken „Geöffnet/Geschlossen“ ausgeblendet.</p>
+          <label class="haken"><input id="hinweis-aktiv" type="checkbox"> Hinweis anzeigen</label>
+          <label for="hinweis-text">Text</label>
+          <textarea id="hinweis-text" rows="3" maxlength="300"></textarea>
+          <fieldset>
+            <legend>Geschlossen (kann leer bleiben)</legend>
+            <div class="tage">
+              <label for="hinweis-von">Erster Tag <input id="hinweis-von" type="date"></label>
+              <label for="hinweis-bis">Letzter Tag <input id="hinweis-bis" type="date"></label>
+            </div>
+            <p class="klein">Nach dem letzten Tag verschwindet der Hinweis von selbst, und der Balken „Geöffnet/Geschlossen“ erscheint wieder.</p>
+          </fieldset>
+          <p class="vorschau-titel">Vorschau</p>
+          <div class="urlaub vorschau" id="hinweis-vorschau" hidden><p></p></div>
+          <p class="klein" id="hinweis-aus" hidden></p>
+          <button class="knopf" id="hinweis-senden" type="submit">Hinweis speichern</button>
+          <div class="meldung" id="hinweis-meldung" role="status" hidden></div>
+        </div>
+
+        <div class="schritt">
+          <h2>Öffnungszeiten</h2>
+          <p>Haken setzen, wenn an diesem Tag geöffnet ist. Die Zeiten gelten für die Tabellen auf Start- und Kontaktseite und für den Balken mit dem farbigen Punkt.</p>
+          <div id="zeiten-tage"></div>
+          <p class="klein">Feiertage in Bayern erkennt die Website selbst. Für Urlaub nutzen Sie den gelben Hinweis.</p>
+          <button class="knopf" id="zeiten-senden" type="submit">Öffnungszeiten speichern</button>
+          <div class="meldung" id="zeiten-meldung" role="status" hidden></div>
+        </div>
+      </form>
+
+      <details class="anleitung">
+        <summary>Zugangsschlüssel einrichten (einmalig)</summary>
+        <ol>
+          <li>Bei GitHub anmelden und oben rechts auf das Profilbild klicken, dann auf „Settings“.</li>
+          <li>Links ganz unten „Developer settings“ wählen, dann „Personal access tokens“ und „Fine-grained tokens“.</li>
+          <li>Auf „Generate new token“ klicken und einen Namen eintragen, zum Beispiel Wochenblatt.</li>
+          <li>Bei „Expiration“ das Ablaufdatum wählen, zum Beispiel in einem Jahr.</li>
+          <li>Bei „Repository access“ die Option „Only select repositories“ wählen und nur das Repository der Website auswählen.</li>
+          <li>Bei „Permissions“ die Berechtigung „Contents“ hinzufügen und auf „Read and write“ stellen. Mehr ist nicht nötig.</li>
+          <li>Auf „Generate token“ klicken und den Schlüssel kopieren. GitHub zeigt ihn nur dieses eine Mal.</li>
+        </ol>
+        <p>Speichern Sie den Schlüssel im Passwortmanager Ihres Browsers oder Geräts. Geben Sie ihn nicht weiter und legen Sie ihn nie im Repository ab. Geht er verloren, löschen Sie ihn an derselben Stelle auf GitHub und erstellen einen neuen.</p>
+      </details>
+    </div></section>
+  </main>
+
+  <footer class="fuss">
+    <div class="innen">
+      <address>
+        Metzgerei Konrad, Inh. Oliver Junghardt<br>
+        Rimparer Str. 4, 97261 Güntersleben
+      </address>
+      <address>
+        <a href="tel:+4993652069251">09365 / 2069251</a><br>
+        <a href="mailto:info@metzgerei-konrad-gue.de">info@metzgerei-konrad-gue.de</a>
+      </address>
+      <div>
+        <ul>
+          <li><a href="impressum.html">Impressum</a></li>
+          <li><a href="datenschutz.html">Datenschutz</a></li>
+          <li><a href="agb.html">AGB</a></li>
+          <li><a href="https://www.instagram.com/metzgereikonrad.official/" target="_blank" rel="noopener noreferrer">Instagram (neues Fenster)</a></li>
+        </ul>
+        <small>© 2026 Metzgerei Konrad</small>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

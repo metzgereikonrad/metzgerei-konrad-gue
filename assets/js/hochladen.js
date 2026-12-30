@@ -1,0 +1,384 @@
+/* Interne Seite „Einstellungen“: Wochenblatt, gelber Hinweis und Öffnungszeiten,
+   alles über die GitHub-Schnittstelle. Der Zugangsschlüssel geht nur an GitHub und wird hier nicht gespeichert. */
+(function () {
+  "use strict";
+  var API = "https://api.github.com/repos/", PDF_ZIEL = "assets/wochenblatt/wochenblatt.pdf", HINWEIS_ZIEL = "assets/js/hinweis.js";
+  var ZEITEN_ZIEL = "assets/js/einstellungen.js", ZEITEN_SEITEN = ["index.html", "kontakt.html"];
+  var WOCHE = ["montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag"];
+  var MAX_MB = 20, PAUSE = 5000, VERSUCHE = 60;
+  var datei = null, laeuft = false;
+
+  function $(id) { return document.getElementById(id); }
+  function neu(art, text, klasse) {
+    var x = document.createElement(art);
+    if (text) x.textContent = text;
+    if (klasse) x.className = klasse;
+    return x;
+  }
+  function melde(text, art, bereich) {
+    var m = $(bereich || "meldung");
+    m.textContent = text;
+    m.className = "meldung " + (art || "");
+    m.hidden = !text;
+  }
+  function warte(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  /* ---------- PDF prüfen ---------- */
+  function datum(t) {
+    var m = /^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4}|\d{2})$/.exec(t);
+    if (!m) return null;
+    var j = +m[3] < 100 ? +m[3] + 2000 : +m[3], d = new Date(j, m[2] - 1, +m[1]);
+    return d.getMonth() === m[2] - 1 && d.getDate() === +m[1] ? d : null;
+  }
+  function preis(t) {
+    var m = /^(\d{1,3})[.,](\d{2})$/.exec(t.toLowerCase().replace(/€|euro?|\s/g, ""));
+    return m ? m[1] + "," + m[2] + " €" : null;
+  }
+  function lesen(bytes) {
+    return PDFLib.PDFDocument.load(bytes, { updateMetadata: false }).then(function (pdf) {
+      var werte = {};
+      pdf.getForm().getFields().forEach(function (f) {
+        var v = f.acroField.dict.lookup(PDFLib.PDFName.of("V"));
+        werte[f.getName()] = v && v.decodeText ? v.decodeText().replace(/\s+/g, " ").trim() : "";
+      });
+      return werte;
+    });
+  }
+  function pruefen(w) {
+    var feld = function (n) { return w[n] || ""; }, probleme = [], box = $("inhalt-pdf"), heute = new Date();
+    heute.setHours(0, 0, 0, 0);
+    box.textContent = "";
+    if (!("w1_name1" in w)) {
+      probleme.push("Diese PDF hat keine ausfüllbaren Felder. Auf der Website erscheint nur das Bild, ohne Preisliste. Für einen Feiertagsgruß ist das richtig. Ein normales Wochenblatt bitte speichern, nicht drucken.");
+    } else {
+      var raster = box.appendChild(neu("div", "", "zwei")), enden = [];
+      [1, 2].forEach(function (n) {
+        var von = datum(feld("von" + n)), bis = datum(feld("bis" + n)), zahl = 0;
+        var tab = neu("table", "", "preise");
+        tab.appendChild(neu("caption", "Vom " + (feld("von" + n) || "?") + " bis " + (feld("bis" + n) || "?")));
+        var tb = tab.appendChild(neu("tbody"));
+        for (var i = 1; i < 9; i++) {
+          var name = feld("w" + n + "_name" + i), roh = feld("w" + n + "_preis" + i), menge = feld("w" + n + "_menge" + i);
+          if (!name && !roh) continue;
+          var ok = name && menge && preis(roh);
+          if (!ok) probleme.push(n + ". Woche, Angebot " + i + " (" + (name || "ohne Namen") + "): Name, Menge oder Preis fehlt oder ist unklar. Das Angebot fehlt dann auf der Startseite.");
+          var tr = tb.appendChild(neu("tr")), th = tr.appendChild(neu("th", name || "ohne Namen"));
+          th.scope = "row";
+          if (feld("w" + n + "_zusatz" + i)) th.appendChild(neu("small", feld("w" + n + "_zusatz" + i)));
+          tr.appendChild(neu("td", menge || "?"));
+          tr.appendChild(neu("td", preis(roh) || roh || "?"));
+          zahl++;
+        }
+        if (!zahl) return;
+        raster.appendChild(tab);
+        var tage = von && bis ? Math.round((bis - von) / 864e5) : -1;
+        if (tage < 0 || tage > 14) probleme.push(n + ". Woche: Der Zeitraum fehlt oder ist unklar. Schreibweise: 12.01.2027. Die Woche fehlt sonst auf der Startseite.");
+        else {
+          if (tage > 6) probleme.push(n + ". Woche: Der Zeitraum ist länger als eine Woche. Ist das gewollt?");
+          if (bis < heute) probleme.push(n + ". Woche: Der Zeitraum ist schon vorbei.");
+          enden.push([von, bis]);
+        }
+      });
+      if (enden.length === 2 && enden[0][1] >= enden[1][0]) probleme.push("Die beiden Wochen überschneiden sich.");
+      if (feld("hinweis")) box.appendChild(neu("p", feld("hinweis"), "wichtig"));
+    }
+    var liste = $("probleme");
+    liste.textContent = "";
+    probleme.forEach(function (t) { liste.appendChild(neu("li", t)); });
+    $("probleme-box").hidden = !probleme.length;
+    $("pruefung").hidden = false;
+  }
+
+  function gewaehlt(f) {
+    datei = null;
+    $("pruefung").hidden = true;
+    $("senden").disabled = true;
+    melde("");
+    if (!f) return;
+    if (f.size > MAX_MB * 1048576) return melde("Die Datei ist größer als " + MAX_MB + " MB.", "fehler");
+    f.arrayBuffer().then(function (puffer) {
+      var b = new Uint8Array(puffer);
+      if (String.fromCharCode.apply(null, b.subarray(0, 5)) !== "%PDF-") return melde("Das ist keine PDF-Datei. Bitte wählen Sie das Wochenblatt als PDF.", "fehler");
+      return lesen(b).then(function (w) { pruefen(w); }, function () { pruefen({}); }).then(function () {
+        datei = b;
+        $("senden").disabled = false;
+      });
+    }).catch(function () { melde("Die Datei ließ sich nicht öffnen. Bitte wählen Sie sie noch einmal aus.", "fehler"); });
+  }
+
+  /* ---------- GitHub ---------- */
+  function Fehler(text) { this.text = text; }
+  function anfrage(repo, schluessel, pfad, optionen) {
+    var o = optionen || {};
+    o.headers = { Accept: "application/vnd.github+json", Authorization: "Bearer " + schluessel, "X-GitHub-Api-Version": "2022-11-28" };
+    o.cache = "no-store";
+    o.credentials = "omit";
+    return fetch(API + repo + pfad, o).catch(function () {
+      throw new Fehler("GitHub ist gerade nicht erreichbar. Prüfen Sie die Internetverbindung und versuchen Sie es noch einmal.");
+    });
+  }
+  function base64(b) {
+    var s = "";
+    for (var i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
+    return btoa(s);
+  }
+  function gitSha(b) {
+    var kopf = new TextEncoder().encode("blob " + b.length + "\0"), alles = new Uint8Array(kopf.length + b.length);
+    alles.set(kopf);
+    alles.set(b, kopf.length);
+    return crypto.subtle.digest("SHA-1", alles).then(function (h) {
+      return Array.prototype.map.call(new Uint8Array(h), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+    });
+  }
+  function ablauf(status) {
+    if (status === 401) return new Fehler("GitHub kennt diesen Zugangsschlüssel nicht. Er ist falsch eingegeben oder abgelaufen.");
+    if (status === 403) return new Fehler("Dem Zugangsschlüssel fehlt die Berechtigung „Contents: Read and write“, oder es gab zu viele Versuche.");
+    if (status === 404) return new Fehler("Repository nicht gefunden, oder der Zugangsschlüssel gilt nicht dafür. Schreibweise: name/repository");
+    if (status === 409) return new Fehler("Auf GitHub wurde gerade etwas geändert. Bitte versuchen Sie es noch einmal.");
+    return new Fehler("GitHub hat das Hochladen abgelehnt (Fehler " + status + "). Bitte versuchen Sie es später noch einmal.");
+  }
+  /* Legt eine Datei an oder ersetzt sie, liefert die Kennung der Änderung */
+  function schreiben(repo, schluessel, ziel, b, nachricht, gleich) {
+    var ordner = ziel.indexOf("/") < 0 ? "" : "/" + ziel.slice(0, ziel.lastIndexOf("/"));
+    return anfrage(repo, schluessel, "").then(function (r) {
+      if (!r.ok) throw ablauf(r.status);
+      return anfrage(repo, schluessel, "/contents" + ordner);
+    }).then(function (r) {
+      if (r.status === 404) return [];
+      if (!r.ok) throw ablauf(r.status);
+      return r.json();
+    }).then(function (liste) {
+      var alt = (Array.isArray(liste) ? liste : []).filter(function (x) { return x.path === ziel; })[0];
+      return gitSha(b).then(function (sha) {
+        if (alt && alt.sha === sha) {
+          var f = new Fehler(gleich);
+          f.unveraendert = true;
+          throw f;
+        }
+        var daten = { message: nachricht, content: base64(b) };
+        if (alt) daten.sha = alt.sha;
+        return anfrage(repo, schluessel, "/contents/" + ziel, { method: "PUT", body: JSON.stringify(daten) });
+      });
+    }).then(function (r) {
+      /* 404 beim Schreiben: Repository sichtbar, aber kein Schreibrecht */
+      if (!r.ok) throw ablauf(r.status === 404 ? 403 : r.status);
+      return r.json();
+    }).then(function (j) { return j.commit.sha; });
+  }
+  function verfolgen(repo, schluessel, commit, n) {
+    if (n >= VERSUCHE) return Promise.resolve({ stand: "offen" });
+    return warte(PAUSE).then(function () {
+      return anfrage(repo, schluessel, "/actions/workflows/wochenblatt.yml/runs?head_sha=" + commit);
+    }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }, function () { return { workflow_runs: [] }; }).then(function (j) {
+      if (!j) return { stand: "offen" };
+      var lauf = j.workflow_runs[0];
+      if (lauf && lauf.status === "completed") return { stand: lauf.conclusion === "success" ? "fertig" : "fehler", link: lauf.html_url };
+      return verfolgen(repo, schluessel, commit, n + 1);
+    });
+  }
+
+  function text(b) { return new TextEncoder().encode(b); }
+  /* Liest eine Textdatei aus dem Repository */
+  function holen(repo, schluessel, pfad) {
+    return anfrage(repo, schluessel, "/contents/" + pfad).then(function (r) {
+      if (!r.ok) throw ablauf(r.status);
+      return r.json();
+    }).then(function (j) {
+      var roh = atob(j.content.replace(/\s/g, "")), b = new Uint8Array(roh.length);
+      for (var i = 0; i < roh.length; i++) b[i] = roh.charCodeAt(i);
+      return new TextDecoder().decode(b);
+    });
+  }
+
+  /* ---------- Zugang ---------- */
+  function zugang(bereich) {
+    var repo = $("repo").value.trim().replace(/^https?:\/\/github\.com\//i, "").replace(/(\.git)?\/*$/, "");
+    var schluessel = $("schluessel").value.trim();
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { $("repo").focus(); melde("Bitte geben Sie oben das Repository so ein: name/repository", "fehler", bereich); return null; }
+    if (!/^[\x21-\x7e]+$/.test(schluessel)) { $("schluessel").focus(); melde("Bitte geben Sie oben den Zugangsschlüssel ein.", "fehler", bereich); return null; }
+    return { repo: repo, schluessel: schluessel };
+  }
+  function sperren(an) {
+    laeuft = an;
+    $("senden").disabled = an || !datei;
+    $("hinweis-senden").disabled = an;
+    $("zeiten-senden").disabled = an;
+    $("pdf").disabled = an;
+  }
+  function fehlertext(f) {
+    return f instanceof Fehler ? f.text : "Das hat nicht geklappt. Laden Sie die Seite neu und versuchen Sie es noch einmal.";
+  }
+
+  /* ---------- Wochenblatt veröffentlichen ---------- */
+  function wochenblattSenden() {
+    if (!datei) return melde("Bitte wählen Sie zuerst die PDF aus.", "fehler");
+    var z = zugang("meldung");
+    if (!z) return;
+    sperren(true);
+    melde("Die PDF wird hochgeladen …");
+    schreiben(z.repo, z.schluessel, PDF_ZIEL, datei, "Neues Wochenblatt über die Website hochgeladen",
+      "Genau diese PDF ist schon hochgeladen. Es wurde nichts geändert.").then(function (commit) {
+      melde("Hochgeladen. Bild und Preisliste werden jetzt erzeugt, das dauert etwa ein bis zwei Minuten …");
+      return verfolgen(z.repo, z.schluessel, commit, 0).then(function (s) {
+        if (s.stand === "fertig") melde("Fertig. Das neue Wochenblatt ist in wenigen Minuten auf der Website zu sehen. Bitte prüfen Sie dort noch einmal die Preise.", "gut");
+        else if (s.stand === "fehler") melde("Die PDF ist hochgeladen, aber das Umwandeln hat nicht geklappt. Auf der Website steht noch das alte Wochenblatt.", "fehler");
+        else melde("Die PDF ist hochgeladen. Ob das Umwandeln geklappt hat, ließ sich nicht abfragen. Bitte sehen Sie in ein paar Minuten auf der Website nach.");
+        if (s.stand === "fehler" && /^https:\/\/github\.com\//.test(s.link || "")) {
+          var a = neu("a", "Fehlermeldung auf GitHub ansehen");
+          a.href = s.link; a.target = "_blank"; a.rel = "noopener noreferrer";
+          $("meldung").appendChild(document.createElement("br"));
+          $("meldung").appendChild(a);
+        }
+      });
+    }).catch(function (f) { melde(fehlertext(f), "fehler"); }).then(function () { sperren(false); });
+  }
+
+  /* ---------- Hinweisbalken ---------- */
+  function hinweisLesen() {
+    return {
+      aktiv: $("hinweis-aktiv").checked,
+      text: $("hinweis-text").value.replace(/\s+/g, " ").trim(),
+      von: $("hinweis-von").value,
+      bis: $("hinweis-bis").value
+    };
+  }
+  function heuteIso() {
+    var d = new Date(), z = function (n) { return ("0" + n).slice(-2); };
+    return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate());
+  }
+  function hinweisVorschau() {
+    var h = hinweisLesen(), vorbei = h.bis && h.bis < heuteIso();
+    $("hinweis-vorschau").hidden = !(h.aktiv && h.text && !vorbei);
+    $("hinweis-vorschau").firstElementChild.textContent = h.text;
+    $("hinweis-aus").hidden = !$("hinweis-vorschau").hidden;
+    $("hinweis-aus").textContent = !h.aktiv ? "Der Hinweis ist ausgeschaltet und wird nicht angezeigt."
+      : !h.text ? "Ohne Text wird kein Hinweis angezeigt." : "Der letzte geschlossene Tag ist vorbei. Der Hinweis wird nicht mehr angezeigt.";
+  }
+  function hinweisSenden() {
+    var b = "hinweis-meldung", h = hinweisLesen();
+    if (h.aktiv && !h.text) { $("hinweis-text").focus(); return melde("Bitte geben Sie einen Text ein oder schalten Sie den Hinweis aus.", "fehler", b); }
+    if (!h.von !== !h.bis) return melde("Bitte füllen Sie beide Tage aus oder lassen Sie beide leer.", "fehler", b);
+    if (h.von > h.bis) return melde("Der letzte Tag liegt vor dem ersten.", "fehler", b);
+    if (h.aktiv && h.bis && h.bis < heuteIso()) return melde("Der letzte geschlossene Tag ist schon vorbei. Bitte ändern oder leeren Sie die beiden Tage.", "fehler", b);
+    var z = zugang(b);
+    if (!z) return;
+    var inhalt = "/* Gelber Hinweisbalken. Wird über die Seite „Einstellungen“ geändert. */\nwindow.HINWEIS = " + JSON.stringify(h, null, 2) + ";\n";
+    sperren(true);
+    melde("Der Hinweis wird gespeichert …", "", b);
+    schreiben(z.repo, z.schluessel, HINWEIS_ZIEL, text(inhalt), h.aktiv ? "Hinweis geändert" : "Hinweis ausgeschaltet",
+      "Der Hinweis ist schon genau so gespeichert. Es wurde nichts geändert.").then(function () {
+      melde(h.aktiv ? "Gespeichert. Der Hinweis ist in wenigen Minuten auf der Website zu sehen." : "Gespeichert. Der Hinweis verschwindet in wenigen Minuten von der Website.", "gut", b);
+    }).catch(function (f) { melde(fehlertext(f), "fehler", b); }).then(function () { sperren(false); });
+  }
+
+  /* ---------- Öffnungszeiten ---------- */
+  function gross(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function zeitenAufbauen() {
+    var alt = (window.METZGEREI || {}).oeffnungszeiten || {}, box = $("zeiten-tage");
+    WOCHE.forEach(function (tag) {
+      var z = alt[tag], reihe = box.appendChild(neu("div", "", "zeiten-reihe"));
+      reihe.setAttribute("role", "group");
+      reihe.setAttribute("aria-label", gross(tag));
+      var haken = document.createElement("input"), l = reihe.appendChild(neu("label", "", "haken"));
+      haken.type = "checkbox";
+      haken.id = "offen-" + tag;
+      haken.checked = !!z;
+      l.appendChild(haken);
+      l.appendChild(document.createTextNode(gross(tag)));
+      var uhr = reihe.appendChild(neu("div", "", "zeiten-uhr"));
+      ["von", "bis"].forEach(function (n, i) {
+        var f = document.createElement("input");
+        f.type = "time";
+        f.id = n + "-" + tag;
+        f.setAttribute("aria-label", gross(tag) + (i ? " bis" : " von"));
+        f.value = z ? z[i] : i ? "17:00" : "08:00";
+        uhr.appendChild(neu("span", n));
+        uhr.appendChild(f);
+      });
+      var zu = reihe.appendChild(neu("span", tag === "sonntag" ? "geschlossen" : "Ruhetag", "zeiten-zu"));
+      function zeigen() { uhr.hidden = !haken.checked; zu.hidden = haken.checked; }
+      reihe.addEventListener("input", function () { zeigen(); melde("", "", "zeiten-meldung"); });
+      zeigen();
+    });
+  }
+  function zeitenSenden() {
+    var b = "zeiten-meldung", neuZ = {}, fehler = "", ids = "", offen = 0;
+    WOCHE.forEach(function (tag) {
+      neuZ[tag] = null;
+      if (!$("offen-" + tag).checked) return;
+      var von = $("von-" + tag).value.slice(0, 5), bis = $("bis-" + tag).value.slice(0, 5);
+      offen++;
+      neuZ[tag] = [von, bis];
+      if (fehler) return;
+      if (!von || !bis) fehler = gross(tag) + ": Bitte beide Uhrzeiten eintragen oder den Haken entfernen.";
+      else if (von >= bis) fehler = gross(tag) + ": Die Schließzeit muss nach der Öffnungszeit liegen.";
+      if (fehler) ids = (von ? "bis-" : "von-") + tag;
+    });
+    if (!offen) fehler = "Es ist kein Tag geöffnet. Für Urlaub nutzen Sie bitte den gelben Hinweis.";
+    if (fehler) { if (ids) $(ids).focus(); return melde(fehler, "fehler", b); }
+    var z = zugang(b);
+    if (!z) return;
+    var js = "/* Öffnungszeiten. Werden über die Seite „Einstellungen“ geändert.\n   Geschlossene Tage: null */\nwindow.METZGEREI = {\n  oeffnungszeiten: {\n" +
+      WOCHE.map(function (t) { return "    " + t + ": " + (neuZ[t] ? '["' + neuZ[t].join('", "') + '"]' : "null"); }).join(",\n") + "\n  }\n};\n";
+    var nachricht = "Öffnungszeiten geändert", geaendert = false, offenGeblieben = [];
+    /* true: gespeichert, false: war schon so */
+    function ablegen(ziel, inhalt) {
+      return schreiben(z.repo, z.schluessel, ziel, text(inhalt), nachricht, "").then(function () { geaendert = true; }, function (f) {
+        if (!f.unveraendert) throw f;
+      });
+    }
+    sperren(true);
+    melde("Die Öffnungszeiten werden gespeichert …", "", b);
+    var kette = ablegen(ZEITEN_ZIEL, js);
+    /* Feste Tabellen in den Seiten, für Suchmaschinen und Browser ohne JavaScript */
+    ZEITEN_SEITEN.forEach(function (seite) {
+      kette = kette.then(function () {
+        return holen(z.repo, z.schluessel, seite).then(function (html) {
+          var treffer = 0;
+          WOCHE.forEach(function (t) {
+            html = html.replace(new RegExp('(<tr data-tag="' + t + '">[\\s\\S]*?<td>)[^<]*(</td>)'), function (_, a, e) {
+              treffer++;
+              return a + (neuZ[t] ? neuZ[t][0] + " – " + neuZ[t][1] + " Uhr" : t === "sonntag" ? "geschlossen" : "Ruhetag") + e;
+            });
+          });
+          if (treffer !== 7) throw new Fehler("");
+          return ablegen(seite, html);
+        }).catch(function () { offenGeblieben.push(seite); });
+      });
+    });
+    kette.then(function () {
+      if (offenGeblieben.length) melde("Gespeichert. Balken und Tabellen zeigen in wenigen Minuten die neuen Zeiten. Nur der fest hinterlegte Text für Suchmaschinen ließ sich nicht ändern (" + offenGeblieben.join(", ") + "). Speichern Sie bitte noch einmal.", "", b);
+      else if (!geaendert) melde("Die Öffnungszeiten sind schon genau so gespeichert. Es wurde nichts geändert.", "", b);
+      else melde("Gespeichert. In wenigen Minuten zeigt die ganze Website die neuen Öffnungszeiten.", "gut", b);
+    }).catch(function (f) { melde(fehlertext(f), "fehler", b); }).then(function () { sperren(false); });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    zeitenAufbauen();
+    var h = window.HINWEIS || {};
+    $("hinweis-aktiv").checked = !!h.aktiv;
+    $("hinweis-text").value = h.text || "";
+    $("hinweis-von").value = h.von || "";
+    $("hinweis-bis").value = h.bis || "";
+    ["hinweis-aktiv", "hinweis-text", "hinweis-von", "hinweis-bis"].forEach(function (id) {
+      $(id).addEventListener("input", function () { hinweisVorschau(); melde("", "", "hinweis-meldung"); });
+    });
+    hinweisVorschau();
+    $("pdf").addEventListener("change", function () { gewaehlt(this.files[0]); });
+    $("formular").addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (laeuft) return;
+      if (e.submitter === $("hinweis-senden")) hinweisSenden();
+      else if (e.submitter === $("zeiten-senden")) zeitenSenden();
+      else if (e.submitter === $("senden")) wochenblattSenden();
+    });
+    /* Eingabetaste soll nichts versehentlich veröffentlichen */
+    $("formular").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && e.target.tagName === "INPUT") e.preventDefault();
+    });
+    window.addEventListener("beforeunload", function (e) { if (laeuft) e.preventDefault(); });
+    if ($("pdf").files[0]) gewaehlt($("pdf").files[0]);
+  });
+})();

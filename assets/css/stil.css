@@ -1,0 +1,287 @@
+/* Schriften liegen auf dem eigenen Server (kein Google Fonts) */
+@font-face{font-family:"Bitter";src:url("../fonts/bitter-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Source Sans 3";src:url("../fonts/source-sans-3-latin-wght-normal.woff2") format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:"Oleo Script";src:url("../fonts/oleo-script-latin-400-normal.woff2") format("woff2");font-display:swap}
+
+/* Farben: Leinen als Grund, dunkles Graubraun, Bordeaux der Schürze als Akzent */
+:root{
+  --grund:#f4f0e8; --hell:#fdfcf9; --sand:#e3dccf;
+  --schuerze:#741534; --schuerze-dunkel:#571027;
+  --braun:#3d342d; --senf:#ecc97c;
+  --text:#2b2520; --leise:#5f564b; --linie:#cbc1af;
+  --kopf:"Bitter",Georgia,serif; --lauf:"Source Sans 3",system-ui,sans-serif;
+  --rand:clamp(1.25rem,4vw,3.5rem);
+  /* Vichy-Karo der Verkaufskittel, in Sandtönen */
+  --karo:
+    linear-gradient(90deg,rgba(146,130,106,.42) 50%,transparent 50%) 0 0/var(--k,14px) var(--k,14px),
+    linear-gradient(rgba(146,130,106,.42) 50%,transparent 50%) 0 0/var(--k,14px) var(--k,14px),
+    var(--hell);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:10.5rem;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--grund);color:var(--text);font:400 1.125rem/1.6 var(--lauf)}
+h1,h2,h3,p,ul,table,address,figure{margin:0;padding:0}
+h1,h2,h3{font-family:var(--kopf);line-height:1.15;text-wrap:balance;hyphens:manual}
+h1{font-weight:800;font-size:clamp(2.3rem,4.6vw,4rem);letter-spacing:-.02em}
+h2{font-weight:750;font-size:clamp(1.75rem,2.9vw,2.5rem);letter-spacing:-.012em;color:var(--braun)}
+h3{font-weight:700;font-size:1.3rem;color:var(--braun)}
+address{font-style:normal}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--schuerze);text-underline-offset:.18em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--braun);outline-offset:3px}
+.dunkel :focus-visible,.fuss :focus-visible{outline-color:#fff}
+[hidden]{display:none!important}
+.sprung{position:absolute;left:-999rem;background:#fff;padding:.75rem 1.25rem;z-index:20}
+.sprung:focus{left:.5rem;top:.5rem}
+.innen{max-width:78rem;margin-inline:auto;padding-inline:var(--rand)}
+
+/* Kopf */
+.kopf{background:var(--hell);position:sticky;top:0;z-index:10}
+.kopf>.innen{display:flex;align-items:center;gap:1rem 2rem;min-height:5.5rem}
+.marke{display:flex;align-items:center;gap:.8rem;text-decoration:none;color:var(--braun);margin-right:auto}
+.marke img{width:49px;height:56px}
+.marke b{display:block;font:400 1.7rem/1.1 "Oleo Script",cursive}
+.marke small{display:block;font-size:.95rem;line-height:1.3;color:var(--leise)}
+.menue{display:flex;gap:.25rem 1.6rem;align-items:center}
+.menue a{color:var(--text);text-decoration:none;font-weight:600;padding:.6rem 0;border-bottom:3px solid transparent}
+.menue a:hover{border-color:var(--linie)}
+.menue a[aria-current]{color:var(--schuerze);border-color:var(--schuerze)}
+.menue svg{display:block}
+.insta{color:var(--text);display:flex;align-items:center;min-height:2.75rem;margin-left:-.4rem;padding-left:1.5rem;border-left:2px solid var(--schuerze)}
+.insta:hover{color:var(--schuerze)}
+.menue-knopf{display:none}
+/* Streifen in den Farben des Wochenblatts */
+.saum{height:14px;background:linear-gradient(90deg,rgba(186,150,102,.42) 50%,transparent 50%) 0 0/14px 14px,linear-gradient(rgba(186,150,102,.42) 50%,transparent 50%) 0 0/14px 14px,#fdf9f1}
+
+/* Urlaubshinweis */
+.urlaub{background:var(--senf);color:var(--text);font-weight:650}
+.urlaub .innen{padding-block:.8rem}
+
+/* Öffnungsstatus: grüner, gelber oder roter Punkt */
+.zustand{background:var(--braun);color:#fff;font-weight:650}
+.zustand .innen{padding-block:.8rem}
+.zustand p{position:relative;padding-left:1.7rem}
+.zustand p::before{content:"";position:absolute;left:0;top:.38em;width:.85rem;height:.85rem;border-radius:50%;background:var(--punkt)}
+.zustand .kurz{display:none}
+@media (max-width:40rem){
+  .urlaub:not(.vorschau) .innen,.zustand .innen{padding-block:.35rem;font-size:1rem;line-height:1.4}
+  .zustand p{padding-left:1.35rem}
+  .zustand p::before{width:.7rem;height:.7rem;top:.35em}
+  .zustand .lang{display:none}
+  .zustand .kurz{display:inline}
+}
+.zustand[data-status=offen]{--punkt:#5fd06f}
+.zustand[data-status=bald]{--punkt:#ffd23f}
+.zustand[data-status=zu]{--punkt:#ff6659}
+
+/* Knöpfe */
+.knopf{display:inline-block;font:650 1.1rem/1.3 var(--lauf);padding:.85rem 1.35rem;border:2px solid var(--schuerze);border-radius:3px;background:var(--schuerze);color:#fff;text-decoration:none;cursor:pointer;overflow-wrap:anywhere}
+.knopf:hover{background:var(--schuerze-dunkel);border-color:var(--schuerze-dunkel)}
+.knopf.zweit{background:transparent;color:var(--schuerze)}
+.knopf.zweit:hover{background:var(--schuerze);color:#fff}
+.dunkel .knopf{background:#fff;border-color:#fff;color:var(--schuerze)}
+.dunkel .knopf:hover{background:var(--sand);border-color:var(--sand)}
+.dunkel .knopf.zweit{background:transparent;color:#fff}
+.dunkel .knopf.zweit:hover{background:#fff;color:var(--schuerze)}
+.knoepfe{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.8rem}
+
+/* Bühne: Schürze links, Foto rechts */
+.buehne{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.schuerze{background:var(--sand);color:var(--text)}
+.schuerze h1{color:var(--schuerze)}
+.buehne .schuerze{display:flex;flex-direction:column;justify-content:center;padding:clamp(2.5rem,5vw,4.5rem) clamp(1.5rem,4vw,4rem) clamp(2.5rem,5vw,4.5rem) max(var(--rand),calc((100vw - 78rem)/2 + var(--rand)))}
+.buehne h1 span{display:block}
+.buehne p{margin-top:1.3rem;font-size:1.25rem;line-height:1.5;max-width:30rem}
+.buehne img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.start .buehne{min-height:min(40rem,78vh)}
+.start .buehne figure{position:relative;min-height:24rem}
+.start .buehne img{position:absolute;inset:0}
+.unter .buehne{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.unter .buehne .schuerze{padding-block:clamp(2.2rem,4.5vw,4rem)}
+.unter .buehne figure{position:relative;min-height:14rem}
+.unter .buehne figure img{position:absolute;inset:0}
+.karo{background:var(--karo);--k:32px}
+
+/* Abschnitte */
+.teil{padding-block:clamp(3.2rem,7vw,6rem)}
+.teil.fliese{background:var(--sand)}
+.text>*+*{margin-top:1rem}
+.text{max-width:40rem}
+.zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(2rem,5vw,4.5rem);align-items:start}
+.zwei.mitte{align-items:center}
+.zwei.breit{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.blatt{display:block;border:1px solid var(--linie)}
+.blatt img{width:100%}
+
+/* Punkte in Form der Rauten an der Ladentheke */
+.rauten{list-style:none}
+.rauten li{position:relative;padding-left:1.6rem;margin-top:.5rem}
+.rauten li::before{content:"";position:absolute;left:.15rem;top:.55em;width:.55rem;height:.55rem;background:var(--schuerze);transform:rotate(45deg)}
+
+/* Theke */
+.thekenbild img{width:100%;aspect-ratio:1085/487;object-fit:cover}
+.angebot{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(2rem,4vw,4rem)}
+.angebot .haupt img{width:100%;aspect-ratio:3/2;object-fit:cover}
+.angebot .haupt .text{margin-top:1.4rem}
+.neben{display:grid;gap:2.2rem;align-content:start}
+.neben article+article{border-top:1px solid var(--linie);padding-top:2.2rem}
+.neben img{width:100%;aspect-ratio:2/1;object-fit:cover;margin-bottom:1.1rem}
+article p{margin-top:.6rem}
+
+/* Stellenband */
+.stelle{background:var(--karo);--k:32px;padding-block:clamp(2.5rem,6vw,5rem)}
+.stelle .zettel{background:var(--schuerze);color:#fff;max-width:44rem;padding:clamp(1.8rem,4vw,3.2rem)}
+.stelle h2{color:#fff}
+.stelle p{margin-top:1rem}
+
+/* Rundgang */
+.rundgang{border:1px solid var(--linie);background:var(--hell);padding:clamp(1.3rem,3vw,2.2rem)}
+.rundgang-bild iframe{display:block;width:100%;height:min(32rem,70vh);border:0}
+.rundgang p{margin-top:.8rem}
+.rundgang .knopf{margin-top:1.3rem}
+.klein{font-size:1rem;color:var(--leise)}
+
+/* Zeiten */
+table.zeiten{border-collapse:collapse;width:100%;max-width:30rem;margin-top:1.2rem;font-variant-numeric:tabular-nums}
+.zeiten th,.zeiten td{text-align:left;font-weight:400;padding:.55rem 0;border-bottom:1px solid var(--linie)}
+.zeiten td{text-align:right}
+.zeiten .heute th,.zeiten .heute td{font-weight:750;color:var(--schuerze);border-bottom-color:var(--schuerze)}
+.daten{margin-top:1.2rem}
+.daten dt{color:var(--leise);font-size:1rem}
+.daten dd{margin:0 0 1rem;font-size:1.25rem;font-weight:600;overflow-wrap:anywhere}
+
+/* Rechtstexte */
+.recht{max-width:44rem}
+.recht h2{margin-top:3rem;font-size:1.7rem}
+.recht h2:first-child{margin-top:0}
+.recht h3{margin-top:1.9rem;font-size:1.2rem}
+.recht p,.recht ul,.recht address{margin-top:.8rem}
+.recht a{overflow-wrap:anywhere}
+.widerspruch{border:2px solid var(--braun);padding:1.2rem 1.4rem;margin-top:1.6rem}
+.widerspruch h3{margin-top:0}
+
+/* Fuß */
+.fuss{background:var(--braun);color:#fff}
+.fuss a{color:#fff}
+.fuss .innen{display:grid;grid-template-columns:auto auto minmax(0,22rem);justify-content:space-between;gap:1.5rem 3rem;padding-block:2.8rem}
+.fuss ul{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem 1.6rem}
+.fuss li a,.fuss address a{display:inline-block;padding-block:.2rem}
+.fuss small{display:block;margin-top:1rem;font-size:1rem;color:#e3dccf}
+
+@media (max-width:60rem){
+  .js .menue-knopf{display:block;font:650 1.1rem/1 var(--lauf);color:var(--text);background:none;border:2px solid var(--braun);border-radius:3px;padding:.8rem 1rem;cursor:pointer}
+  .kopf>.innen{flex-wrap:wrap;gap:.8rem;padding-block:.8rem}
+  .menue-knopf{order:1}
+  .menue{order:2}
+  /* Instagram auf dem Handy: letzter Eintrag im aufgeklappten Menü, rote Linie darüber */
+  .insta{order:3;width:100%;margin:0;padding:.8rem 0;gap:.6rem;border-left:0;border-top:2px solid var(--schuerze);font-weight:600;text-decoration:none}
+  .insta::after{content:"Instagram"}
+  .js .insta{display:none}
+  .js .menue.offen+.insta{display:flex}
+  .js .menue a:last-child{border-bottom:0}
+  .menue{width:100%;flex-wrap:wrap}
+  .js .menue{display:none}
+  .js .menue.offen{display:block;max-height:calc(100vh - 14rem);overflow-y:auto}
+  .js .menue a{display:block;padding:.8rem 0;border-bottom:1px solid var(--linie)}
+}
+@media (max-width:52rem){
+  .buehne,.unter .buehne,.zwei,.zwei.breit,.angebot{grid-template-columns:minmax(0,1fr)}
+  .buehne .schuerze{padding-inline:var(--rand)}
+  .start .buehne{min-height:0}
+  .start .buehne figure{order:-1;min-height:0;aspect-ratio:3/2}
+  .unter .buehne figure{min-height:0;aspect-ratio:2/1}
+  .unter .buehne figure.karo{aspect-ratio:auto;height:3rem;--k:16px}
+  .fuss .innen{grid-template-columns:minmax(0,1fr)}
+  .thekenbild img{aspect-ratio:3/2}
+}
+@media (max-width:26rem){.marke b{font-size:1.4rem}.marke img{width:42px;height:48px}.marke small{font-size:.875rem}}
+@media (max-width:22rem){.kopf>.innen{gap:.5rem}.marke{gap:.5rem}.marke b{font-size:1.2rem}.marke img{width:35px;height:40px}.marke small{font-size:.8rem}}
+@media print{.kopf{position:static}.nach-oben{display:none!important}.kopf .menue,.saum,.fuss,.karo,.menue-knopf{display:none!important}}
+.abstand{margin:1.2rem 0 1rem}
+.rundgang{margin-top:1.8rem}
+.stelle a.hell{color:#fff}
+.text>*+h3{margin-top:2rem}
+.text>h3+ul{margin-top:.6rem}
+.zeiten+.klein{margin-top:.8rem}
+a[href^="tel:"]{white-space:nowrap}
+
+/* Preise aus dem Wochenblatt */
+.preise{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.preise caption{text-align:left;font-weight:700;font-size:1.2rem;color:var(--schuerze);padding-bottom:.5rem}
+.preise th,.preise td{border-bottom:1px solid var(--linie);padding:.45rem 0;vertical-align:baseline}
+.preise th{text-align:left;font-weight:600;line-height:1.35}
+.preise small{display:block;font-weight:400;font-size:1rem;color:var(--leise)}
+.preise td{text-align:right;white-space:nowrap;padding-left:1rem}
+.preise td:last-child{font-weight:750}
+
+/* Hinweiszeile aus dem Wochenblatt */
+.wichtig{border:2px solid var(--schuerze);border-radius:3px;padding:.8rem 1.1rem;color:var(--schuerze);font-weight:750;line-height:1.4}
+.preise+.wichtig{margin-top:1.5rem}
+
+/* Pfeil nach oben */
+.nach-oben{position:fixed;right:1.25rem;bottom:1.25rem;z-index:9;width:3.25rem;height:3.25rem;padding:0;display:grid;place-items:center;background:var(--schuerze);color:#fff;border:2px solid var(--hell);border-radius:3px;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.nach-oben.sichtbar{opacity:1;visibility:visible}
+.nach-oben:hover{background:var(--schuerze-dunkel)}
+@media (max-width:52rem){.fuss .innen{padding-bottom:5.5rem}}
+@media (prefers-reduced-motion:reduce){.nach-oben{transition:none}}
+
+/* Seite zum Hochladen des Wochenblatts */
+.formular{max-width:46rem}
+.formular .schritt+.schritt{margin-top:2.6rem}
+.formular label{display:block;font-weight:650;margin-top:1.2rem}
+.formular input:not([type=checkbox]),.formular textarea{display:block;width:100%;margin-top:.35rem;padding:.75rem .9rem;font:400 1.1rem/1.4 var(--lauf);color:var(--text);background:var(--hell);border:2px solid var(--leise);border-radius:3px}
+.formular .klein{margin-top:.35rem}
+.formular .knopf{margin-top:1.8rem}
+.knopf:disabled{opacity:.5;cursor:not-allowed}
+.formular .zwei{gap:2rem;margin-top:1.4rem}
+#inhalt-pdf .wichtig{margin-top:1.4rem}
+.pruefen{margin-top:1.4rem;border:2px solid var(--senf);background:var(--hell);padding:1rem 1.2rem}
+.meldung{max-width:46rem;margin-top:1.8rem;padding:1rem 1.2rem;border:2px solid var(--braun);background:var(--hell);font-weight:650}
+.meldung.fehler{border-color:var(--schuerze);color:var(--schuerze)}
+.meldung.gut{border-color:#2f6b3a;color:#24552d}
+.anleitung{max-width:46rem;margin-top:3rem;border-top:1px solid var(--linie);padding-top:1.4rem}
+.anleitung summary{font-weight:650;cursor:pointer;padding:.4rem 0}
+.anleitung ol{margin:1rem 0 0;padding-left:1.4rem}
+.anleitung li{margin-top:.6rem}
+.anleitung p{margin-top:1rem}
+.formular textarea{resize:vertical}
+.formular .schritt+.schritt{border-top:1px solid var(--linie);padding-top:2.4rem}
+.formular .haken{display:flex;align-items:center;gap:.7rem;font-size:1.2rem}
+.haken input{width:1.5rem;height:1.5rem;margin:0;accent-color:var(--schuerze)}
+.formular fieldset{border:0;margin:1.6rem 0 0;padding:0}
+.formular legend{font-weight:650;padding:0}
+.tage{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:0 1.5rem}
+.tage label{font-weight:400;margin-top:.5rem}
+.vorschau-titel{font-weight:650;margin-top:1.6rem}
+.vorschau{margin-top:.5rem;padding:.8rem 1.1rem;overflow-wrap:anywhere}
+.zeiten-reihe{display:grid;grid-template-columns:11rem minmax(0,1fr);align-items:center;gap:0 1rem;min-height:4.2rem;border-bottom:1px solid var(--linie)}
+.formular .zeiten-reihe .haken{margin:0;font-size:1.1rem}
+.zeiten-uhr{display:flex;align-items:center;gap:.7rem}
+.formular .zeiten-uhr input{width:8.5rem;margin:.6rem 0;padding:.55rem .7rem}
+.zeiten-zu{color:var(--leise)}
+@media (max-width:34rem){.zeiten-reihe{grid-template-columns:minmax(0,1fr);padding-block:.7rem}.zeiten-uhr,.zeiten-zu{padding-left:2.2rem}.formular .zeiten-uhr input{width:100%;min-width:0;padding-inline:.5rem;margin:.4rem 0}.zeiten-uhr{gap:.4rem}}
+
+/* Highlights auf der Startseite: großes Bild so hoch wie die rechte Spalte */
+.highlights{margin-top:1.8rem}
+.highlights h3{font-size:1.5rem}
+.highlights .neben article+article{border-top:0;padding-top:0}
+@media (min-width:52.01rem){
+  .highlights .haupt{display:flex;flex-direction:column}
+  .highlights .haupt img{flex:1 1 0;min-height:0;aspect-ratio:auto}
+}
+
+/* Quer gehaltenes Handy: Kopfzeile mit Balken möglichst flach */
+@media (max-height:30rem){
+  .kopf>.innen{min-height:0;padding-block:.35rem}
+  .kopf .marke img{width:31px;height:35px}
+  .kopf .marke b{font-size:1.2rem}
+  .kopf .marke small{display:none}
+  .js .menue-knopf{padding:.5rem .8rem}
+  .saum{height:7px}
+  .kopf>.urlaub .innen,.kopf>.zustand .innen{padding-block:.2rem;font-size:1rem;line-height:1.4}
+  .kopf:has(.menue.offen)>aside{display:none}
+  .js .menue a{padding-block:.45rem}
+  .js .menue.offen{max-height:calc(100vh - 8.5rem)}
+  .insta{padding-block:.4rem}
+}
