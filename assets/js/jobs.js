@@ -9,7 +9,7 @@ window.JOBS = (function () {
   }
   function kennung(t) {
     return "stelle-" + (t.toLowerCase().replace(/\(.*?\)/g, "").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
-      .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "angebot");
+      .replace(/[^a-z0-9]+/g, "-").slice(0, 45).replace(/^-|-$/g, "") || "angebot");   // kurz, damit der QR-Code gut lesbar bleibt
   }
   function aktive(liste) { return (liste || []).filter(function (s) { return s.aktiv && s.titel; }); }
   function punkte(art, titel, liste) {
@@ -37,7 +37,7 @@ window.JOBS = (function () {
     return '<article class="job-seite" id="' + x.id + '"><header class="job-kopf"><div class="innen"><p class="job-zurueck"><a href="#stellen">Alle Stellen</a></p><h1 tabindex="-1">' + html(s.titel) + "</h1>" +
       (daten ? '<dl class="job-daten">' + daten + "</dl>" : "") + "</div></header>" +
       (s.einleitung || bloecke ? '<section class="teil"><div class="innen">' + (s.einleitung ? '<p class="job-text">' + html(s.einleitung) + "</p>" : "") +
-        (bloecke ? '<div class="job-spalten">' + bloecke + "</div>" : "") + "</div></section>" : "") +
+        (bloecke ? '<div class="job-spalten">' + bloecke + "</div>" : "") + (/^assets\/jobs\/[\w-]+\.pdf\?v=\w+$/.test(s.pdf || "") ? '<p class="job-pdf"><a href="' + s.pdf + '">Stellenangebot als PDF</a> zum Ausdrucken und Weitergeben</p>' : "") + "</div></section>" : "") +
       '<section class="stelle"><div class="innen"><div class="zettel dunkel"><h2>Ein kurzer Lebenslauf reicht</h2>' +
       '<p>Schreiben Sie uns eine E&#8209;Mail, wir melden uns zeitnah. Wie wir mit Ihren Unterlagen umgehen, steht in der <a class="hell" href="datenschutz.html#bewerbung">Datenschutzerklärung</a>.</p>' +
       '<div class="knoepfe"><a class="knopf" href="mailto:' + MAIL + "?subject=" + encodeURIComponent("Bewerbung: " + s.titel).replace(/'/g, "%27") + '">Per E-Mail bewerben</a>' +
@@ -85,5 +85,5 @@ window.JOBS = (function () {
     zeigen();
     window.addEventListener("hashchange", function () { zeigen(true); });
   });
-  return { karten: karten, band: band };
+  return { karten: karten, band: band, mitKennung: mitKennung };
 })();

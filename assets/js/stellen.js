@@ -23,6 +23,7 @@ window.STELLEN = [
       "Kostenloses oder vergünstigtes Essen",
       "Mitarbeiterrabatt auf Produkte und Dienstleistungen",
       "Gehalt nach Absprache"
-    ]
+    ],
+    "pdf": "assets/jobs/stelle-metzgereifachverkaeufer-in.pdf?v=3a0c0d6235"
   }
 ];

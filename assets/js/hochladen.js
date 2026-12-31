@@ -365,7 +365,7 @@
   }
 
   /* ---------- Jobs ---------- */
-  var JOBS_ZIEL = "assets/js/stellen.js", JOBS_SEITEN = [["karriere.html", "karten"], ["index.html", "band"]];
+  var JOBS_ZIEL = "assets/js/stellen.js", JOBS_PDF = "assets/jobs/", JOBS_SEITEN = [["karriere.html", "karten"], ["index.html", "band"]];
   var JOB_FELDER = [
     ["titel", "Bezeichnung", "Am besten mit (m/w/d), zum Beispiel Metzger*in (m/w/d)", 1],
     ["umfang", "Umfang", "Zum Beispiel Vollzeit oder Teilzeit", 1],
@@ -396,8 +396,10 @@
       if (d[2]) { var hilfe = innen.appendChild(neu("p", d[2], "klein")); hilfe.id = id + "-hilfe"; f.setAttribute("aria-describedby", hilfe.id); }
       job.felder[d[0]] = f;
     });
-    var loeschen = innen.appendChild(neu("button", "Stelle löschen", "knopf zweit"));
-    loeschen.type = "button";
+    var reihe = innen.appendChild(neu("div", "", "knoepfe")), laden = reihe.appendChild(neu("button", "PDF herunterladen", "knopf zweit"));
+    var loeschen = reihe.appendChild(neu("button", "Stelle löschen", "knopf zweit"));
+    loeschen.type = laden.type = "button";
+    laden.addEventListener("click", function () { jobPdfLaden(job, laden); });
     var zurueck = box.parentNode.insertBefore(neu("p", "", "job-weg"), box.nextSibling), zText = zurueck.appendChild(neu("span")), zKnopf = zurueck.appendChild(neu("button", "Rückgängig", "knopf zweit"));
     zKnopf.type = "button";
     zurueck.hidden = true;
@@ -428,37 +430,91 @@
       melde("", "", "jobs-meldung");
     });
   }
-  function jobsLesen() {
-    return jobs.filter(function (j) { return !j.weg; }).map(function (j) {
-      var s = { aktiv: j.aktiv.checked };
-      JOB_FELDER.forEach(function (d) {
-        var v = j.felder[d[0]].value;
-        s[d[0]] = JOB_LISTEN.indexOf(d[0]) > -1
-          ? v.split("\n").map(function (z) { return z.replace(/^\s*[•*–-]\s+/, "").replace(/\s+/g, " ").trim(); }).filter(Boolean)
-          : v.replace(/\s+/g, " ").trim();
-      });
+  function jobLesen(j) {
+    var s = { aktiv: j.aktiv.checked };
+    JOB_FELDER.forEach(function (d) {
+      var v = j.felder[d[0]].value;
+      s[d[0]] = JOB_LISTEN.indexOf(d[0]) > -1
+        ? v.split("\n").map(function (z) { return z.replace(/^\s*[•*–-]\s+/, "").replace(/\s+/g, " ").trim(); }).filter(Boolean)
+        : v.replace(/\s+/g, " ").trim();
+    });
+    return s;
+  }
+  function jobPdf(x) {
+    return window.STELLENPDF(x.s, x.id).catch(function (f) {
+      throw new Fehler(f && f.zuLang ? "„" + x.s.titel + "“: Der Text passt nicht auf eine Seite. Bitte kürzen Sie ihn, sonst lässt sich die PDF nicht erstellen."
+        : "Die PDF zu „" + x.s.titel + "“ ließ sich nicht erstellen. Laden Sie die Seite neu und versuchen Sie es noch einmal.");
+    });
+  }
+  /* PDF aus den aktuellen Eingaben, ohne etwas zu veröffentlichen */
+  function jobPdfLaden(job, knopf) {
+    var b = "jobs-meldung", ziel = null, liste = jobs.filter(function (j) { return !j.weg; }).map(function (j) {
+      var s = jobLesen(j);
+      if (j === job) { s.aktiv = true; ziel = s; }
       return s;
+    });
+    if (!ziel.titel) { job.felder.titel.focus(); return melde("Bitte geben Sie zuerst eine Bezeichnung ein.", "fehler", b); }
+    var x = window.JOBS.mitKennung(liste).filter(function (x) { return x.s === ziel; })[0];
+    knopf.disabled = true;
+    melde("", "", b);
+    jobPdf(x).then(function (bytes) {
+      var a = document.createElement("a"), url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+      a.href = url;
+      a.download = "Stellenangebot-" + x.id.replace("stelle-", "") + ".pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    }).catch(function (f) { melde(fehlertext(f), "fehler", b); }).then(function () { knopf.disabled = false; });
+  }
+  /* Entfernt PDFs von Stellen, die es nicht mehr gibt oder die ausgeblendet sind */
+  function jobPdfsAufraeumen(z, behalten) {
+    return anfrage(z.repo, z.schluessel, "/contents/" + JOBS_PDF.slice(0, -1)).then(function (r) {
+      if (r.status === 404) return [];
+      if (!r.ok) throw ablauf(r.status);
+      return r.json();
+    }).then(function (liste) {
+      return (Array.isArray(liste) ? liste : []).filter(function (d) {
+        return /^assets\/jobs\/stelle-[a-z0-9-]+\.pdf$/.test(d.path) && behalten.indexOf(d.path) < 0;
+      }).reduce(function (kette, d) {
+        return kette.then(function () {
+          return anfrage(z.repo, z.schluessel, "/contents/" + d.path, { method: "DELETE", body: JSON.stringify({ message: "Alte PDF zu einer Stelle entfernt", sha: d.sha }) });
+        }).then(function (r) { if (!r.ok) throw ablauf(r.status); });
+      }, Promise.resolve());
     });
   }
   function jobsSenden() {
     var b = "jobs-meldung", leer = jobs.filter(function (j) { return !j.weg && !j.felder.titel.value.trim(); })[0];
     if (leer) { leer.box.open = true; leer.felder.titel.focus(); return melde("Bitte geben Sie eine Bezeichnung ein oder löschen Sie die Stelle.", "fehler", b); }
-    var z = zugang(b), liste = jobsLesen(), daten = JSON.stringify(liste), geaendert = false, offenGeblieben = [];
+    var z = zugang(b), liste = jobs.filter(function (j) { return !j.weg; }).map(jobLesen), daten = "", geaendert = false, offenGeblieben = [], pdfs = [], rest = false;
     if (!z) return;
-    var js = "/* Stellenangebote. Werden über die Seite „Einstellungen“ geändert. */\nwindow.STELLEN = " + JSON.stringify(liste, null, 2) + ";\n";
-    function ablegen(ziel, inhalt) {
-      return schreiben(z.repo, z.schluessel, ziel, text(inhalt), "Jobs geändert", "").then(function () { geaendert = true; }, function (f) {
+    function ablegen(ziel, bytes) {
+      return schreiben(z.repo, z.schluessel, ziel, bytes, "Jobs geändert", "").then(function () { geaendert = true; }, function (f) {
         if (!f.unveraendert) throw f;
       });
     }
     sperren(true);
-    melde("Die Jobs werden gespeichert …", "", b);
-    /* Zuerst prüfen, ob diese Seite noch den aktuellen Stand zeigt. Sonst gingen neuere Änderungen verloren. */
-    var kette = holen(z.repo, z.schluessel, JOBS_ZIEL).then(function (alt) {
+    melde("Die PDFs werden erstellt …", "", b);
+    var kette = window.JOBS.mitKennung(liste).reduce(function (k, x) {
+      return k.then(function () { return jobPdf(x); }).then(function (bytes) {
+        return gitSha(bytes).then(function (sha) {
+          x.s.pdf = JOBS_PDF + x.id + ".pdf?v=" + sha.slice(0, 10);
+          pdfs.push({ ziel: JOBS_PDF + x.id + ".pdf", bytes: bytes });
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      daten = JSON.stringify(liste);
+      melde("Die Jobs werden gespeichert …", "", b);
+      /* Zuerst prüfen, ob diese Seite noch den aktuellen Stand zeigt. Sonst gingen neuere Änderungen verloren. */
+      return holen(z.repo, z.schluessel, JOBS_ZIEL);
+    }).then(function (alt) {
       var stand = null;
       try { stand = JSON.stringify(JSON.parse(alt.slice(alt.indexOf("window.STELLEN = ") + 17).replace(/;\s*$/, ""))); } catch (e) { /* unlesbar: neu schreiben */ }
       if (stand !== null && stand !== jobsStand && stand !== daten) throw new Fehler("Die Jobs wurden inzwischen geändert, und diese Seite zeigt noch den alten Stand. Es wurde nichts gespeichert. Laden Sie die Seite in etwa zehn Minuten neu.");
-      return ablegen(JOBS_ZIEL, js);
+      /* PDFs vor der Liste, damit kein Link ins Leere führt */
+      return pdfs.reduce(function (k, p) { return k.then(function () { return ablegen(p.ziel, p.bytes); }); }, Promise.resolve());
+    }).then(function () {
+      return ablegen(JOBS_ZIEL, text("/* Stellenangebote. Werden über die Seite „Einstellungen“ geändert. */\nwindow.STELLEN = " + JSON.stringify(liste, null, 2) + ";\n"));
     }).then(function () { jobsStand = daten; });
     /* Fest hinterlegter Text in den Seiten, für Suchmaschinen und Browser ohne JavaScript */
     JOBS_SEITEN.forEach(function (x) {
@@ -469,15 +525,18 @@
             return a + window.JOBS[x[1]](liste) + e;
           });
           if (!treffer) throw new Fehler("");
-          return ablegen(x[0], neuHtml);
+          return ablegen(x[0], text(neuHtml));
         }).catch(function () { offenGeblieben.push(x[0]); });
       });
     });
     kette.then(function () {
+      return jobPdfsAufraeumen(z, pdfs.map(function (p) { return p.ziel; })).catch(function () { rest = true; });
+    }).then(function () {
       jobs = jobs.filter(function (j) { if (j.weg) { j.box.remove(); j.zurueck.remove(); } return !j.weg; });
       if (offenGeblieben.length) melde("Gespeichert. Die Website zeigt in wenigen Minuten die neuen Jobs. Nur der fest hinterlegte Text für Suchmaschinen ließ sich nicht ändern (" + offenGeblieben.join(", ") + "). Speichern Sie bitte noch einmal.", "", b);
+      else if (rest) melde("Gespeichert. Nur die PDF einer gelöschten oder ausgeblendeten Stelle ließ sich nicht entfernen. Speichern Sie bitte noch einmal.", "", b);
       else if (!geaendert) melde("Die Jobs sind schon genau so gespeichert. Es wurde nichts geändert.", "", b);
-      else melde("Gespeichert. In wenigen Minuten sind die Änderungen auf der Website zu sehen.", "gut", b);
+      else melde("Gespeichert. In wenigen Minuten sind die Änderungen und die PDFs auf der Website zu sehen.", "gut", b);
     }).catch(function (f) { melde(fehlertext(f), "fehler", b); }).then(function () { sperren(false); });
   }
 
