@@ -334,6 +334,8 @@ a[href^="tel:"]{white-space:nowrap}
 .job-spalten>div{border-top:3px solid var(--schuerze);padding-top:1.1rem}
 .job-spalten h2{font-size:1.35rem}
 .job-spalten .rauten{margin-top:.8rem}
+.job-pdf{margin-top:clamp(1.6rem,3vw,2.4rem)}
+.job-pdf a{font-weight:650}
 .job-liste h2:focus,.job-kopf h1:focus{outline:0}
 
 /* Interne Seite: Jobs bearbeiten */
@@ -344,3 +346,5 @@ a[href^="tel:"]{white-space:nowrap}
 .job-weg{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem;margin-top:1rem;padding:.8rem 1.1rem;border:2px dashed var(--linie)}
 .formular .job-weg .knopf{margin:0;padding:.5rem .9rem}
 #jobs-neu{margin-bottom:.6rem}
+.job-form .knoepfe{margin-top:1.4rem}
+.job-form .knoepfe .knopf{margin-top:0}
