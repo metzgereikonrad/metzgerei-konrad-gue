@@ -73,7 +73,7 @@ Bayerische Feiertage sind berücksichtigt. An Heiligabend und Silvester bittet d
 Der Balken unter dem Menü zeigt danach automatisch an: grüner Punkt für geöffnet, gelber Punkt ab einer Stunde vor
 Ladenschluss, roter Punkt für geschlossen.
 
-Nach Änderungen an `stil.css`, `seite.js`, `hochladen.js` oder `instagram.js` die Nummer hinter `?v=` in den HTML-Dateien erhöhen, dann
+Nach Änderungen an `stil.css`, `seite.js`, `cookies.js`, `hochladen.js` oder `instagram.js` die Nummer hinter `?v=` in den HTML-Dateien erhöhen, dann
 laden alle Besucher sofort die neue Fassung.
 
 ## Aufbau
@@ -85,6 +85,7 @@ laden alle Besucher sofort die neue Fassung.
 | `assets/js/einstellungen.js` | Öffnungszeiten, über die interne Seite geändert |
 | `assets/js/hinweis.js` | gelber Hinweis, über die interne Seite geändert |
 | `assets/js/seite.js` | Menü, Öffnungsstatus, Preistabellen, Rundgang |
+| `assets/js/cookies.js` | Cookie-Hinweis und Kekssymbol |
 | `assets/js/wochenblatt.js` | Angebote, automatisch erzeugt |
 | `einstellungen.html`, `assets/js/hochladen.js` | interne Seite „Einstellungen“ für Wochenblatt, gelben Hinweis und Öffnungszeiten |
 | `assets/js/instagram.js` | erzeugt auf der internen Seite Bild und Text für Instagram |
@@ -98,7 +99,8 @@ Der Ordner `.github` ist auf dem Mac ausgeblendet. Im Finder blendet ihn Cmd + S
 
 ## Datenschutz
 
-- Die Website setzt selbst keine Cookies, speichert nichts im Browser und nutzt keine Statistik. Deshalb gibt es kein Cookie-Banner.
+- Die Website setzt nur ein technisch notwendiges Cookie (`cookie-hinweis`, 6 Monate) und nutzt keine Statistik. Der Hinweis und das
+  Kekssymbol stehen in `assets/js/cookies.js`. Kommen andere Cookies dazu, ist vorher eine echte Einwilligung nötig.
 - Die Schriften liegen in `assets/fonts`, Google Fonts wird nicht verwendet.
 - Der 360°-Rundgang von Google Street View lädt erst nach Einwilligung per Klick.
 - Eine Content-Security-Policy in jeder HTML-Datei blockiert fremde Server. Wer etwas Externes einbindet, muss sie
