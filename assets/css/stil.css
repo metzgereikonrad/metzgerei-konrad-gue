@@ -348,3 +348,46 @@ a[href^="tel:"]{white-space:nowrap}
 #jobs-neu{margin-bottom:.6rem}
 .job-form .knoepfe{margin-top:1.4rem}
 .job-form .knoepfe .knopf{margin-top:0}
+
+/* Einstellungen: Artikel */
+.w-gruppe{margin-top:1.8rem;padding:0 1.1rem 1.3rem;background:var(--grund);border:2px solid var(--linie);border-radius:3px}
+.formular .w-gruppe>label input{font-weight:650}
+.w-artikel{margin-top:.8rem;background:var(--hell);border:1px solid var(--linie);border-radius:3px}
+.w-zeile{display:grid;grid-template-columns:auto minmax(0,1fr) 7rem 5.2rem;align-items:center;gap:.4rem .9rem;padding:.6rem .9rem}
+.formular .w-zeile label{margin:0}
+.w-zeile .haken input{margin:0}
+.w-name{font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+.w-name small{display:block;font-size:1rem;font-weight:400;color:var(--leise)}
+.formular .w-zeile input[type=text]{margin:0;padding:.55rem .7rem;text-align:right}
+.w-aus .w-name{color:var(--leise)}
+.w-artikel details{border-top:1px solid var(--linie)}
+.w-artikel summary{padding:.5rem .9rem;cursor:pointer;color:var(--schuerze)}
+.w-artikel details>div{padding:0 .9rem 1.1rem}
+.w-artikel details>div>label:first-child{margin-top:.4rem}
+.formular select{display:block;width:100%;min-height:3.2rem;margin-top:.35rem;padding:.7rem .9rem;font:400 1.1rem/1.4 var(--lauf);color:var(--text);background:var(--hell);border:2px solid var(--leise);border-radius:3px}
+.w-felder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1rem}
+.w-knoepfe{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.1rem}
+.formular .w-knoepfe .knopf{margin:0;padding:.5rem .9rem;font-size:1.05rem}
+.formular .job-weg.w-weg{margin-top:.8rem}
+@media (max-width:34rem){.w-gruppe{padding-inline:.7rem}.w-zeile{grid-template-columns:auto minmax(0,1fr) 5.2rem}.w-name{grid-column:2/4}.formular .w-zeile input[type=text]{grid-column:1/3}.w-felder{grid-template-columns:minmax(0,1fr)}}
+
+/* Einstellungen: Übersicht mit Kacheln, ein Klick zeigt nur diesen Bereich */
+.zugang{background:var(--hell);border:1px solid var(--linie);border-radius:3px}
+.zugang summary{padding:.8rem 1.1rem;font-size:1.15rem;cursor:pointer}
+.zugang summary span{margin-left:.5rem;font-size:1rem;color:var(--leise);overflow-wrap:anywhere}
+.zugang-felder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.5rem;padding:0 1.1rem 1.2rem}
+.formular .zugang-felder label{margin-top:.3rem}
+.kacheln{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1.4rem}
+.kachel{display:flex;flex-direction:column;gap:.15rem;padding:1.1rem 1.2rem 1.2rem;background:var(--hell);border:1px solid var(--linie);border-top:4px solid var(--schuerze);border-radius:3px;color:var(--text);text-decoration:none;line-height:1.35}
+.kachel:hover{background:var(--sand)}
+.kachel svg{margin-bottom:.45rem;color:var(--schuerze)}
+.kachel b{font:700 1.2rem/1.25 var(--kopf);color:var(--braun);hyphens:manual}
+.kachel span{font-size:1rem;color:var(--leise)}
+.kachel .offen{color:#9a1b14;font-weight:650}
+.zurueck{margin-top:1.4rem}
+.gekachelt .formular .schritt+.schritt,.gekachelt .formular .bereich{margin-top:.6rem;border-top:0;padding-top:0}
+.gekachelt .bereich h2:focus{outline:0}
+.ein-bereich .buehne{display:none}
+.ein-bereich .teil{padding-top:1.6rem}
+@media (max-width:40rem){.zugang-felder{grid-template-columns:minmax(0,1fr)}.formular .zugang-felder div+div label{margin-top:1.2rem}.kacheln{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.kachel{padding:.9rem .9rem 1rem}.kachel b{font-size:1.08rem}}
+@media (max-width:22.5rem){.kachel{padding-inline:.6rem}.kachel b{font-size:.98rem}}

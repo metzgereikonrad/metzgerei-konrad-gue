@@ -11,7 +11,7 @@
   <meta name="description" content="Interne Seite für die Metzgerei.">
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="assets/images/favicon.png">
-  <link rel="stylesheet" href="assets/css/stil.css?v=26">
+  <link rel="stylesheet" href="assets/css/stil.css?v=28">
   <script src="assets/js/einstellungen.js"></script>
   <script src="assets/js/hinweis.js"></script>
   <script src="assets/js/wochenblatt.js"></script>
@@ -22,7 +22,7 @@
   <script src="assets/js/instagram.js?v=21" defer></script>
   <script src="assets/js/qrcode.js" defer></script>
   <script src="assets/js/stellenpdf.js?v=26" defer></script>
-  <script src="assets/js/hochladen.js?v=26" defer></script>
+  <script src="assets/js/hochladen.js?v=29" defer></script>
 </head>
 <body class="unter">
   <a class="sprung" href="#inhalt">Zum Inhalt springen</a>
@@ -61,19 +61,30 @@
 
     <section class="teil"><div class="innen">
       <noscript><p>Zum Hochladen muss JavaScript eingeschaltet sein.</p></noscript>
-      <form class="formular" id="formular" autocomplete="on">
-        <div class="schritt">
-          <h2>Zugang</h2>
+      <form class="formular" id="formular" autocomplete="on" novalidate>
+        <details class="zugang" id="zugang" open>
+          <summary><b>Zugang</b> <span id="zugang-stand"></span></summary>
+          <div class="zugang-felder"><div>
           <label for="repo">Repository auf GitHub</label>
           <input id="repo" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="name/repository" aria-describedby="repo-hilfe">
           <p class="klein" id="repo-hilfe">Steht auf GitHub oben links, zum Beispiel name/metzgerei-konrad-gue</p>
+          </div><div>
           <label for="schluessel">Zugangsschlüssel</label>
           <input id="schluessel" name="password" type="password" autocomplete="current-password" aria-describedby="schluessel-hilfe">
           <p class="klein" id="schluessel-hilfe">Beginnt mit github_pat_. Er geht nur an GitHub und wird auf dieser Seite nicht gespeichert.</p>
-        </div>
+          </div></div>
+        </details>
+      <nav class="kacheln" id="kacheln" aria-label="Bereiche" hidden>
+        <a class="kachel" href="#wochenblatt"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5h8.5L19 7v14.5H6z"/><path d="M14 2.5V7.5h5M9 12h7M9 15.5h7M9 8.5h2"/></svg><b>Wochenblatt</b><span data-stand="wochenblatt"></span></a>
+        <a class="kachel" href="#hinweis"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L16 19V5L7.500 9.5z"/><path d="M19 9.500a4 4 0 0 1 0 5"/></svg><b>Gelber Hinweis</b><span data-stand="hinweis"></span></a>
+        <a class="kachel" href="#oeffnungszeiten"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.500V12l3.500 2.500"/></svg><b>Öffnungszeiten</b><span data-stand="oeffnungszeiten"></span></a>
+        <a class="kachel" href="#jobs"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 2.800-6.500 6.500-6.500s6.500 2.500 6.500 6.500M18.500 8v6M15.500 11h6"/></svg><b>Jobs</b><span data-stand="jobs"></span></a>
+        <a class="kachel" href="#instagram"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="4.500"/><circle cx="12" cy="12" r="4"/><path d="M16.800 7.200h.01"/></svg><b>Instagram</b><span data-stand="instagram"></span></a>
+      </nav>
+      <p class="job-zurueck zurueck" id="zurueck" hidden><a href="#uebersicht">Alle Einstellungen</a></p>
 
-        <div class="schritt">
-          <h2>Wochenblatt</h2>
+        <div class="schritt bereich" data-bereich="wochenblatt">
+          <h2 tabindex="-1">Wochenblatt</h2>
           <label for="pdf">Ausgefüllte PDF auswählen</label>
           <input id="pdf" type="file" accept="application/pdf,.pdf">
           <p class="klein">Die PDF nach dem Ausfüllen speichern, nicht drucken.</p>
@@ -85,14 +96,14 @@
           <div class="meldung" id="meldung" role="status" hidden></div>
         </div>
 
-        <div class="schritt">
-          <h2>Instagram</h2>
+        <div class="schritt bereich" data-bereich="instagram">
+          <h2 tabindex="-1">Instagram</h2>
           <p>Aus der ausgewählten PDF entsteht ein fertiges Bild mit allen Angeboten und der passende Text. Ohne Auswahl erscheint das Wochenblatt, das gerade auf der Website steht. Ein Zugangsschlüssel ist dafür nicht nötig.</p>
           <div id="insta-liste"></div>
         </div>
 
-        <div class="schritt">
-          <h2>Gelber Hinweis</h2>
+        <div class="schritt bereich" data-bereich="hinweis">
+          <h2 tabindex="-1">Gelber Hinweis</h2>
           <p>Steht auf allen Seiten oben unter dem Menü, zum Beispiel bei Betriebsurlaub. Solange er angezeigt wird, ist der Balken „Geöffnet/Geschlossen“ ausgeblendet.</p>
           <label class="haken"><input id="hinweis-aktiv" type="checkbox"> Hinweis anzeigen</label>
           <label for="hinweis-text">Text</label>
@@ -112,8 +123,8 @@
           <div class="meldung" id="hinweis-meldung" role="status" hidden></div>
         </div>
 
-        <div class="schritt">
-          <h2>Öffnungszeiten</h2>
+        <div class="schritt bereich" data-bereich="oeffnungszeiten">
+          <h2 tabindex="-1">Öffnungszeiten</h2>
           <p>Haken setzen, wenn an diesem Tag geöffnet ist. Die Zeiten gelten für die Tabellen auf Start- und Kontaktseite und für den Balken mit dem farbigen Punkt.</p>
           <div id="zeiten-tage"></div>
           <p class="klein">Feiertage in Bayern erkennt die Website selbst. Für Urlaub nutzen Sie den gelben Hinweis.</p>
@@ -121,8 +132,8 @@
           <div class="meldung" id="zeiten-meldung" role="status" hidden></div>
         </div>
 
-        <div class="schritt">
-          <h2>Jobs</h2>
+        <div class="schritt bereich" data-bereich="jobs">
+          <h2 tabindex="-1">Jobs</h2>
           <p>Diese Stellen erscheinen auf der Jobs-Seite und kurz auf der Startseite. Ohne Haken bleibt eine Stelle hier gespeichert, ist auf der Website aber nicht zu sehen. Der Bereich für Initiativbewerbungen steht immer auf der Jobs-Seite.</p>
           <p>Beim Speichern entsteht für jede sichtbare Stelle von selbst eine PDF zum Ausdrucken. Ihr QR-Code führt direkt zu dieser Stelle.</p>
           <div id="jobs-liste"></div>
@@ -133,7 +144,7 @@
         </div>
       </form>
 
-      <details class="anleitung">
+      <details class="anleitung" id="anleitung">
         <summary>Zugangsschlüssel einrichten (einmalig)</summary>
         <ol>
           <li>Bei GitHub anmelden und oben rechts auf das Profilbild klicken, dann auf „Settings“.</li>
