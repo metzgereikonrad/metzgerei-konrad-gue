@@ -21,9 +21,8 @@ window.STELLEN = [
       "Ein Team, das zusammenhält",
       "Betriebliche Weiterbildung",
       "Kostenloses oder vergünstigtes Essen",
-      "Mitarbeiterrabatt auf Produkte und Dienstleistungen",
-      "Gehalt nach Absprache"
+      "Mitarbeiterrabatt auf Produkte und Dienstleistungen"
     ],
-    "pdf": "assets/jobs/stelle-metzgereifachverkaeufer-in.pdf?v=3a0c0d6235"
+    "pdf": "assets/jobs/stelle-metzgereifachverkaeufer-in.pdf?v=265e7b0689"
   }
 ];
