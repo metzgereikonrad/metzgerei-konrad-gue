@@ -4,23 +4,25 @@
   <meta charset="UTF-8">
   <!-- Technische Sperre: Der Browser lädt nur Dateien vom eigenen Server.
        Einzige Ausnahme ist GitHub, und das erst beim Hochladen. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Einstellungen | Metzgerei Konrad</title>
   <meta name="description" content="Interne Seite für die Metzgerei.">
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="assets/images/favicon.png">
-  <link rel="stylesheet" href="assets/css/stil.css?v=25">
+  <link rel="stylesheet" href="assets/css/stil.css?v=26">
   <script src="assets/js/einstellungen.js"></script>
   <script src="assets/js/hinweis.js"></script>
   <script src="assets/js/wochenblatt.js"></script>
   <script src="assets/js/seite.js?v=17"></script>
   <script src="assets/js/stellen.js"></script>
-  <script src="assets/js/jobs.js?v=25"></script>
+  <script src="assets/js/jobs.js?v=26"></script>
   <script src="assets/js/pdf-lib.min.js" defer></script>
   <script src="assets/js/instagram.js?v=21" defer></script>
-  <script src="assets/js/hochladen.js?v=23" defer></script>
+  <script src="assets/js/qrcode.js" defer></script>
+  <script src="assets/js/stellenpdf.js?v=26" defer></script>
+  <script src="assets/js/hochladen.js?v=26" defer></script>
 </head>
 <body class="unter">
   <a class="sprung" href="#inhalt">Zum Inhalt springen</a>
@@ -122,6 +124,7 @@
         <div class="schritt">
           <h2>Jobs</h2>
           <p>Diese Stellen erscheinen auf der Jobs-Seite und kurz auf der Startseite. Ohne Haken bleibt eine Stelle hier gespeichert, ist auf der Website aber nicht zu sehen. Der Bereich für Initiativbewerbungen steht immer auf der Jobs-Seite.</p>
+          <p>Beim Speichern entsteht für jede sichtbare Stelle von selbst eine PDF zum Ausdrucken. Ihr QR-Code führt direkt zu dieser Stelle.</p>
           <div id="jobs-liste"></div>
           <button class="knopf zweit" id="jobs-neu" type="button">Neue Stelle hinzufügen</button>
           <p class="klein">Änderungen gelten erst nach dem Speichern. Alles, was hier steht, liegt öffentlich auf GitHub, auch ausgeblendete Stellen.</p>

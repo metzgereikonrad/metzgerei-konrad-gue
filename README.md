@@ -73,7 +73,7 @@ Bayerische Feiertage sind berücksichtigt. An Heiligabend und Silvester bittet d
 Der Balken unter dem Menü zeigt danach automatisch an: grüner Punkt für geöffnet, gelber Punkt ab einer Stunde vor
 Ladenschluss, roter Punkt für geschlossen.
 
-Nach Änderungen an `stil.css`, `seite.js`, `cookies.js`, `jobs.js`, `hochladen.js` oder `instagram.js` die Nummer hinter `?v=` in den HTML-Dateien erhöhen, dann
+Nach Änderungen an `stil.css`, `seite.js`, `cookies.js`, `jobs.js`, `stellenpdf.js`, `hochladen.js` oder `instagram.js` die Nummer hinter `?v=` in den HTML-Dateien erhöhen, dann
 laden alle Besucher sofort die neue Fassung.
 
 ## Jobs ändern
@@ -82,6 +82,10 @@ Auf `einstellungen.html` (Seite „Einstellungen“) im Abschnitt „Jobs“: St
 löschen, dann „Jobs speichern“. Gespeichert wird in `assets/js/stellen.js`. Der feste Text zwischen `<!-- Stellen Anfang -->` und
 `<!-- Stellen Ende -->` in `karriere.html` und `index.html` wird mit angepasst, die beiden Markierungen bitte stehen lassen.
 Der Bereich „Initiativ bewerben“ steht fest in `karriere.html`.
+
+Beim Speichern erzeugt der Browser für jede sichtbare Stelle eine PDF mit eigenem QR-Code und legt sie in `assets/jobs` ab. PDFs von
+gelöschten oder ausgeblendeten Stellen werden dort entfernt, deshalb in diesem Ordner nichts anderes ablegen. Kopf, Foto und Kontaktblock
+der PDF stehen in `assets/vorlagen/stellenangebot.pdf`.
 
 ## Aufbau
 
@@ -94,6 +98,8 @@ Der Bereich „Initiativ bewerben“ steht fest in `karriere.html`.
 | `assets/js/seite.js` | Menü, Öffnungsstatus, Preistabellen, Rundgang |
 | `assets/js/stellen.js` | Stellenangebote, über die interne Seite geändert |
 | `assets/js/jobs.js` | zeigt die Stellen auf Jobs- und Startseite |
+| `assets/js/stellenpdf.js`, `assets/js/qrcode.js` | erzeugen die PDF zur Stelle mit QR-Code (qrcode.js: MIT-Lizenz, Kazuhiko Arase) |
+| `assets/jobs/`, `assets/vorlagen/` | erzeugte PDFs und ihre Vorlage |
 | `assets/js/cookies.js` | Cookie-Hinweis und Kekssymbol |
 | `assets/js/wochenblatt.js` | Angebote, automatisch erzeugt |
 | `einstellungen.html`, `assets/js/hochladen.js` | interne Seite „Einstellungen“ für Wochenblatt, gelben Hinweis, Öffnungszeiten und Jobs |
