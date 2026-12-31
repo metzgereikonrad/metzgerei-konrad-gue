@@ -289,3 +289,21 @@ a[href^="tel:"]{white-space:nowrap}
 .insta-post .knoepfe{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1rem}
 .insta-post .knopf{margin-top:0}
 @media (max-width:40rem){.insta-post{grid-template-columns:minmax(0,1fr)}.insta-post canvas{max-width:22rem}}
+
+/* Cookie-Hinweis unten links, Kekssymbol zum erneuten Öffnen */
+.cookies{position:fixed;left:1.25rem;bottom:1.25rem;z-index:12;width:min(31rem,calc(100vw - 2.5rem));max-height:calc(100vh - 2.5rem);overflow-y:auto;padding:1.4rem 1.6rem 1.6rem;background:var(--hell);border:2px solid var(--schuerze);border-radius:3px;font-size:1.05rem;line-height:1.5}
+.cookies h2{font-size:1.4rem;color:var(--schuerze)}
+.cookies h2:focus{outline:0}
+.cookies h3{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 1rem;margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--linie);font-size:1.1rem}
+.cookies h3 span{font:600 1rem/1.4 var(--lauf);color:var(--leise)}
+.cookies p{margin-top:.45rem}
+.cookies .knoepfe{margin-top:1.2rem;gap:.7rem}
+.cookies .knopf{font-size:1.05rem;padding:.65rem 1.1rem}
+.keks{position:fixed;left:1.25rem;bottom:1.25rem;z-index:9;width:3.25rem;height:3.25rem;padding:0;display:grid;place-items:center;background:var(--hell);border:2px solid var(--braun);border-radius:50%;cursor:pointer}
+.keks:hover{background:var(--sand)}
+@media (max-width:92rem){.fuss .innen{padding-bottom:5.5rem}}
+@media (max-width:40rem){
+  .cookies{left:0;right:0;bottom:0;width:auto;max-height:100vh;padding:1.1rem var(--rand) 1.2rem;border-width:3px 0 0;border-radius:0}
+  .keks{left:.8rem;bottom:.8rem;width:2.9rem;height:2.9rem}
+}
+@media print{.cookies,.keks{display:none!important}}
