@@ -28,18 +28,20 @@ window.JOBS = (function () {
   function kachel(x) {
     return '<a class="job" href="#' + x.id + '"><h3>' + html(x.s.titel) + "</h3>" + [x.s.umfang, x.s.beginn].filter(Boolean).map(function (t) { return "<span>" + html(t) + "</span>"; }).join("") + "</a>";
   }
-  /* Ansicht einer Stelle, erscheint nach dem Klick auf die Kachel */
+  function angabe(name, wert) { return wert ? "<div><dt>" + name + "</dt><dd>" + html(wert) + "</dd></div>" : ""; }
+  /* Ansicht einer Stelle, erscheint nach dem Klick auf die Kachel. Leere Angaben fallen weg. */
   function ansicht(x) {
-    var s = x.s, kurz = [s.umfang, s.beginn && s.umfang ? s.beginn.charAt(0).toLowerCase() + s.beginn.slice(1) : s.beginn].filter(Boolean).join(", ");
-    var rechts = punkte("h2", "Das bieten wir", s.angebot);
-    return '<div class="job-seite" id="' + x.id + '"><section class="teil"><div class="innen"><p class="job-zurueck"><a href="#stellen">Alle Stellen</a></p><div class="zwei breit"><div class="text"><h2 tabindex="-1">' + html(s.titel) + "</h2>" +
-      (kurz ? "<p><strong>" + html(kurz) + "</strong></p>" : "") + (s.einleitung ? "<p>" + html(s.einleitung) + "</p>" : "") +
-      punkte("h3", "Ihre Aufgaben", s.aufgaben) + punkte("h3", "Ihr Profil", s.profil) +
-      punkte("h3", "Arbeitszeiten", (s.arbeitszeit || "").split(/,\s+/).filter(Boolean)) + "</div>" + (rechts ? '<div class="text">' + rechts + "</div>" : "") + "</div></div></section>" +
+    var s = x.s, daten = angabe("Umfang", s.umfang) + angabe("Beginn", s.beginn) + angabe("Arbeitszeit", s.arbeitszeit);
+    var bloecke = [punkte("h2", "Ihre Aufgaben", s.aufgaben), punkte("h2", "Ihr Profil", s.profil), punkte("h2", "Das bieten wir", s.angebot)]
+      .filter(Boolean).map(function (b) { return "<div>" + b + "</div>"; }).join("");
+    return '<article class="job-seite" id="' + x.id + '"><header class="job-kopf"><div class="innen"><p class="job-zurueck"><a href="#stellen">Alle Stellen</a></p><h1 tabindex="-1">' + html(s.titel) + "</h1>" +
+      (daten ? '<dl class="job-daten">' + daten + "</dl>" : "") + "</div></header>" +
+      (s.einleitung || bloecke ? '<section class="teil"><div class="innen">' + (s.einleitung ? '<p class="job-text">' + html(s.einleitung) + "</p>" : "") +
+        (bloecke ? '<div class="job-spalten">' + bloecke + "</div>" : "") + "</div></section>" : "") +
       '<section class="stelle"><div class="innen"><div class="zettel dunkel"><h2>Ein kurzer Lebenslauf reicht</h2>' +
       '<p>Schreiben Sie uns eine E&#8209;Mail, wir melden uns zeitnah. Wie wir mit Ihren Unterlagen umgehen, steht in der <a class="hell" href="datenschutz.html#bewerbung">Datenschutzerklärung</a>.</p>' +
       '<div class="knoepfe"><a class="knopf" href="mailto:' + MAIL + "?subject=" + encodeURIComponent("Bewerbung: " + s.titel).replace(/'/g, "%27") + '">Per E-Mail bewerben</a>' +
-      '<a class="knopf zweit" href="tel:+4993652069251">09365 / 2069251</a></div></div></div></section></div>';
+      '<a class="knopf zweit" href="tel:+4993652069251">09365 / 2069251</a></div></div></div></section></article>';
   }
   /* Inhalt der Jobs-Seite: Kacheln und dahinter die Ansichten der einzelnen Stellen */
   function karten(liste) {
@@ -66,11 +68,12 @@ window.JOBS = (function () {
     if (vorher) vorher.classList.remove("offen");
     if (ziel) ziel.classList.add("offen");
     document.body.classList.toggle("eine-stelle", !!ziel);
-    if (ziel || (klick === true && vorher)) {
-      var kopf = document.querySelector(".kopf"), el = ziel || document.getElementById("stellen");
-      window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (kopf ? kopf.offsetHeight : 0));
-      if (klick === true) el.querySelector("h2").focus({ preventScroll: true });
+    if (ziel) window.scrollTo(0, 0);
+    else if (klick === true && vorher) {
+      var kopf = document.querySelector(".kopf");
+      window.scrollTo(0, document.getElementById("stellen").getBoundingClientRect().top + window.scrollY - (kopf ? kopf.offsetHeight : 0));
     }
+    if (klick === true && (ziel || vorher)) (ziel || document.getElementById("stellen")).querySelector("[tabindex]").focus({ preventScroll: true });
   }
   document.addEventListener("DOMContentLoaded", function () {
     if (!Array.isArray(window.STELLEN)) return;       // dann bleibt der fest hinterlegte Text stehen
