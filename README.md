@@ -73,8 +73,15 @@ Bayerische Feiertage sind berücksichtigt. An Heiligabend und Silvester bittet d
 Der Balken unter dem Menü zeigt danach automatisch an: grüner Punkt für geöffnet, gelber Punkt ab einer Stunde vor
 Ladenschluss, roter Punkt für geschlossen.
 
-Nach Änderungen an `stil.css`, `seite.js`, `cookies.js`, `hochladen.js` oder `instagram.js` die Nummer hinter `?v=` in den HTML-Dateien erhöhen, dann
+Nach Änderungen an `stil.css`, `seite.js`, `cookies.js`, `jobs.js`, `hochladen.js` oder `instagram.js` die Nummer hinter `?v=` in den HTML-Dateien erhöhen, dann
 laden alle Besucher sofort die neue Fassung.
+
+## Jobs ändern
+
+Auf `einstellungen.html` (Seite „Einstellungen“) im Abschnitt „Jobs“: Stellen hinzufügen, ändern, ausblenden (Haken entfernen) oder
+löschen, dann „Jobs speichern“. Gespeichert wird in `assets/js/stellen.js`. Der feste Text zwischen `<!-- Stellen Anfang -->` und
+`<!-- Stellen Ende -->` in `karriere.html` und `index.html` wird mit angepasst, die beiden Markierungen bitte stehen lassen.
+Der Bereich „Initiativ bewerben“ steht fest in `karriere.html`.
 
 ## Aufbau
 
@@ -85,9 +92,11 @@ laden alle Besucher sofort die neue Fassung.
 | `assets/js/einstellungen.js` | Öffnungszeiten, über die interne Seite geändert |
 | `assets/js/hinweis.js` | gelber Hinweis, über die interne Seite geändert |
 | `assets/js/seite.js` | Menü, Öffnungsstatus, Preistabellen, Rundgang |
+| `assets/js/stellen.js` | Stellenangebote, über die interne Seite geändert |
+| `assets/js/jobs.js` | zeigt die Stellen auf Jobs- und Startseite |
 | `assets/js/cookies.js` | Cookie-Hinweis und Kekssymbol |
 | `assets/js/wochenblatt.js` | Angebote, automatisch erzeugt |
-| `einstellungen.html`, `assets/js/hochladen.js` | interne Seite „Einstellungen“ für Wochenblatt, gelben Hinweis und Öffnungszeiten |
+| `einstellungen.html`, `assets/js/hochladen.js` | interne Seite „Einstellungen“ für Wochenblatt, gelben Hinweis, Öffnungszeiten und Jobs |
 | `assets/js/instagram.js` | erzeugt auf der internen Seite Bild und Text für Instagram |
 | `assets/js/pdf-lib.min.js` | liest die PDF vor dem Hochladen im Browser (MIT-Lizenz, Text daneben) |
 | `assets/wochenblatt/` | Ablage für die PDF |
