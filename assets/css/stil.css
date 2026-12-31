@@ -307,3 +307,30 @@ a[href^="tel:"]{white-space:nowrap}
   .keks{left:.8rem;bottom:.8rem;width:2.9rem;height:2.9rem}
 }
 @media print{.cookies,.keks{display:none!important}}
+
+/* Jobs: kleine Kacheln, ein Klick öffnet die Ansicht der Stelle */
+.job-liste{padding-block:clamp(2.4rem,5vw,4rem)}
+.jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:1rem;margin-top:1.3rem}
+.job{position:relative;display:block;padding:1rem 3rem 1.05rem 1.2rem;background:var(--hell);border:1px solid var(--linie);border-left:5px solid var(--schuerze);color:var(--text);text-decoration:none;line-height:1.45}
+.job:hover{background:#fff;border-color:var(--schuerze)}
+.job h3{margin-bottom:.3rem;font-size:1.2rem;color:var(--schuerze);overflow-wrap:anywhere}
+.job span{display:block;font-size:1.05rem}
+.job::after{content:"";position:absolute;right:1.3rem;top:50%;width:.6rem;height:.6rem;margin-top:-.3rem;border:solid var(--schuerze);border-width:3px 3px 0 0;transform:rotate(45deg)}
+.job-seite{display:none}
+.job-seite:target,.job-seite.offen{display:block}
+.eine-stelle .job-liste,.eine-stelle #initiativ{display:none}
+.job-seite .teil{padding-top:clamp(1.6rem,3vw,2.4rem)}
+.job-zurueck{margin-bottom:1.4rem}
+.job-zurueck a{display:inline-flex;align-items:center;gap:.6rem;min-height:2.75rem;font-weight:650}
+.job-zurueck a::before{content:"";width:.6rem;height:.6rem;border:solid currentColor;border-width:0 0 3px 3px;transform:rotate(45deg)}
+.job-seite .text h2{font-size:min(6.6vw,clamp(1.75rem,2.9vw,2.5rem));overflow-wrap:anywhere}
+.job-liste h2:focus,.job-seite h2:focus{outline:0}
+
+/* Interne Seite: Jobs bearbeiten */
+.job-form{margin-top:1rem;background:var(--grund);border:2px solid var(--linie);border-radius:3px}
+.job-form summary{cursor:pointer;padding:.9rem 1.1rem;font-size:1.15rem}
+.job-form summary span{margin-left:.8rem;font-size:1rem;color:var(--leise)}
+.job-form>div{padding:0 1.1rem 1.3rem}
+.job-weg{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem;margin-top:1rem;padding:.8rem 1.1rem;border:2px dashed var(--linie)}
+.formular .job-weg .knopf{margin:0;padding:.5rem .9rem}
+#jobs-neu{margin-bottom:.6rem}
