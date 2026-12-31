@@ -318,13 +318,23 @@ a[href^="tel:"]{white-space:nowrap}
 .job::after{content:"";position:absolute;right:1.3rem;top:50%;width:.6rem;height:.6rem;margin-top:-.3rem;border:solid var(--schuerze);border-width:3px 3px 0 0;transform:rotate(45deg)}
 .job-seite{display:none}
 .job-seite:target,.job-seite.offen{display:block}
-.eine-stelle .job-liste,.eine-stelle #initiativ{display:none}
-.job-seite .teil{padding-top:clamp(1.6rem,3vw,2.4rem)}
-.job-zurueck{margin-bottom:1.4rem}
+.eine-stelle .buehne,.eine-stelle .job-liste,.eine-stelle #initiativ{display:none}
+.job-kopf{background:var(--sand);padding-block:clamp(1rem,2vw,1.6rem) clamp(1.8rem,3.5vw,2.8rem)}
+.job-kopf h1{font-size:min(6.6vw,clamp(1.9rem,3.6vw,3rem));color:var(--schuerze);overflow-wrap:anywhere}
+.job-zurueck{margin-bottom:.6rem}
 .job-zurueck a{display:inline-flex;align-items:center;gap:.6rem;min-height:2.75rem;font-weight:650}
 .job-zurueck a::before{content:"";width:.6rem;height:.6rem;border:solid currentColor;border-width:0 0 3px 3px;transform:rotate(45deg)}
-.job-seite .text h2{font-size:min(6.6vw,clamp(1.75rem,2.9vw,2.5rem));overflow-wrap:anywhere}
-.job-liste h2:focus,.job-seite h2:focus{outline:0}
+.job-daten{display:flex;flex-wrap:wrap;gap:.9rem 3rem;margin:1.4rem 0 0}
+.job-daten dt{font-size:1rem;color:var(--leise)}
+.job-daten dd{margin:0;font-weight:650}
+.job-seite .teil{padding-block:clamp(2rem,4.5vw,3.6rem)}
+.job-text{max-width:44rem;font-size:1.25rem;line-height:1.5}
+.job-spalten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:2rem clamp(1.8rem,3.5vw,3rem)}
+.job-text+.job-spalten{margin-top:clamp(1.8rem,3.5vw,2.8rem)}
+.job-spalten>div{border-top:3px solid var(--schuerze);padding-top:1.1rem}
+.job-spalten h2{font-size:1.35rem}
+.job-spalten .rauten{margin-top:.8rem}
+.job-liste h2:focus,.job-kopf h1:focus{outline:0}
 
 /* Interne Seite: Jobs bearbeiten */
 .job-form{margin-top:1rem;background:var(--grund);border:2px solid var(--linie);border-radius:3px}
