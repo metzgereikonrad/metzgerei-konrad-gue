@@ -1,4 +1,4 @@
-/* Interne Seite „Einstellungen“: Wochenblatt, gelber Hinweis und Öffnungszeiten,
+/* Interne Seite „Einstellungen“: Wochenblatt, gelber Hinweis, Öffnungszeiten und Jobs,
    alles über die GitHub-Schnittstelle. Der Zugangsschlüssel geht nur an GitHub und wird hier nicht gespeichert. */
 (function () {
   "use strict";
@@ -212,6 +212,7 @@
     $("senden").disabled = an || !datei;
     $("hinweis-senden").disabled = an;
     $("zeiten-senden").disabled = an;
+    $("jobs-senden").disabled = an;
     $("pdf").disabled = an;
   }
   function fehlertext(f) {
@@ -363,8 +364,126 @@
     }).catch(function (f) { melde(fehlertext(f), "fehler", b); }).then(function () { sperren(false); });
   }
 
+  /* ---------- Jobs ---------- */
+  var JOBS_ZIEL = "assets/js/stellen.js", JOBS_SEITEN = [["karriere.html", "karten"], ["index.html", "band"]];
+  var JOB_FELDER = [
+    ["titel", "Bezeichnung", "Am besten mit (m/w/d), zum Beispiel Metzger*in (m/w/d)", 1],
+    ["umfang", "Umfang", "Zum Beispiel Vollzeit oder Teilzeit", 1],
+    ["beginn", "Beginn", "Zum Beispiel Ab sofort", 1],
+    ["arbeitszeit", "Arbeitszeit", "Zum Beispiel Dienstag bis Freitag", 1],
+    ["einleitung", "Einleitung", "", 3],
+    ["aufgaben", "Aufgaben", "Ein Punkt je Zeile", 4],
+    ["profil", "Profil", "Ein Punkt je Zeile", 4],
+    ["angebot", "Das bieten wir", "Ein Punkt je Zeile", 6]
+  ];
+  var JOB_LISTEN = ["aufgaben", "profil", "angebot"], jobs = [], jobNr = 0, jobsStand = "";
+
+  function jobHinzu(s, offen) {
+    var nr = ++jobNr, box = $("jobs-liste").appendChild(neu("details", "", "job-form")), kopf = box.appendChild(neu("summary"));
+    var name = kopf.appendChild(neu("b")), stand = kopf.appendChild(neu("span")), innen = box.appendChild(neu("div")), job = { box: box, weg: false, felder: {} };
+    var l = innen.appendChild(neu("label", "", "haken"));
+    job.aktiv = document.createElement("input");
+    job.aktiv.type = "checkbox";
+    job.aktiv.checked = !!s.aktiv;
+    l.appendChild(job.aktiv);
+    l.appendChild(document.createTextNode("Auf der Website anzeigen"));
+    JOB_FELDER.forEach(function (d) {
+      var id = "job" + nr + "-" + d[0], beschriftung = innen.appendChild(neu("label", d[1])), f = document.createElement(d[3] > 1 ? "textarea" : "input");
+      beschriftung.htmlFor = f.id = id;
+      if (d[3] > 1) f.rows = d[3]; else { f.type = "text"; f.maxLength = 120; f.autocomplete = "off"; }
+      f.value = Array.isArray(s[d[0]]) ? s[d[0]].join("\n") : s[d[0]] || "";
+      innen.appendChild(f);
+      if (d[2]) { var hilfe = innen.appendChild(neu("p", d[2], "klein")); hilfe.id = id + "-hilfe"; f.setAttribute("aria-describedby", hilfe.id); }
+      job.felder[d[0]] = f;
+    });
+    var loeschen = innen.appendChild(neu("button", "Stelle löschen", "knopf zweit"));
+    loeschen.type = "button";
+    var zurueck = box.parentNode.insertBefore(neu("p", "", "job-weg"), box.nextSibling), zText = zurueck.appendChild(neu("span")), zKnopf = zurueck.appendChild(neu("button", "Rückgängig", "knopf zweit"));
+    zKnopf.type = "button";
+    zurueck.hidden = true;
+    function zeigen() {
+      name.textContent = job.felder.titel.value.trim() || "Neue Stelle";
+      stand.textContent = job.aktiv.checked ? "sichtbar" : "ausgeblendet";
+      box.hidden = job.weg;
+      zurueck.hidden = !job.weg;
+      zText.textContent = "„" + name.textContent + "“ wird beim Speichern gelöscht.";
+    }
+    innen.addEventListener("input", function () { zeigen(); melde("", "", "jobs-meldung"); });
+    loeschen.addEventListener("click", function () { job.weg = true; zeigen(); melde("", "", "jobs-meldung"); zKnopf.focus(); });
+    zKnopf.addEventListener("click", function () { job.weg = false; zeigen(); kopf.focus(); });
+    job.zurueck = zurueck;
+    box.open = !!offen;
+    zeigen();
+    jobs.push(job);
+    return job;
+  }
+  function jobsAufbauen() {
+    var alt = Array.isArray(window.STELLEN) ? window.STELLEN : [];
+    jobsStand = JSON.stringify(alt);
+    alt.forEach(function (s) { jobHinzu(s); });
+    $("jobs-neu").addEventListener("click", function () {
+      /* Leistungen der ersten Stelle übernehmen, sie sind meist gleich */
+      var erste = jobs.filter(function (j) { return !j.weg; })[0];
+      jobHinzu({ aktiv: true, beginn: "Ab sofort", angebot: erste ? erste.felder.angebot.value.split("\n") : [] }, true).felder.titel.focus();
+      melde("", "", "jobs-meldung");
+    });
+  }
+  function jobsLesen() {
+    return jobs.filter(function (j) { return !j.weg; }).map(function (j) {
+      var s = { aktiv: j.aktiv.checked };
+      JOB_FELDER.forEach(function (d) {
+        var v = j.felder[d[0]].value;
+        s[d[0]] = JOB_LISTEN.indexOf(d[0]) > -1
+          ? v.split("\n").map(function (z) { return z.replace(/^\s*[•*–-]\s+/, "").replace(/\s+/g, " ").trim(); }).filter(Boolean)
+          : v.replace(/\s+/g, " ").trim();
+      });
+      return s;
+    });
+  }
+  function jobsSenden() {
+    var b = "jobs-meldung", leer = jobs.filter(function (j) { return !j.weg && !j.felder.titel.value.trim(); })[0];
+    if (leer) { leer.box.open = true; leer.felder.titel.focus(); return melde("Bitte geben Sie eine Bezeichnung ein oder löschen Sie die Stelle.", "fehler", b); }
+    var z = zugang(b), liste = jobsLesen(), daten = JSON.stringify(liste), geaendert = false, offenGeblieben = [];
+    if (!z) return;
+    var js = "/* Stellenangebote. Werden über die Seite „Einstellungen“ geändert. */\nwindow.STELLEN = " + JSON.stringify(liste, null, 2) + ";\n";
+    function ablegen(ziel, inhalt) {
+      return schreiben(z.repo, z.schluessel, ziel, text(inhalt), "Jobs geändert", "").then(function () { geaendert = true; }, function (f) {
+        if (!f.unveraendert) throw f;
+      });
+    }
+    sperren(true);
+    melde("Die Jobs werden gespeichert …", "", b);
+    /* Zuerst prüfen, ob diese Seite noch den aktuellen Stand zeigt. Sonst gingen neuere Änderungen verloren. */
+    var kette = holen(z.repo, z.schluessel, JOBS_ZIEL).then(function (alt) {
+      var stand = null;
+      try { stand = JSON.stringify(JSON.parse(alt.slice(alt.indexOf("window.STELLEN = ") + 17).replace(/;\s*$/, ""))); } catch (e) { /* unlesbar: neu schreiben */ }
+      if (stand !== null && stand !== jobsStand && stand !== daten) throw new Fehler("Die Jobs wurden inzwischen geändert, und diese Seite zeigt noch den alten Stand. Es wurde nichts gespeichert. Laden Sie die Seite in etwa zehn Minuten neu.");
+      return ablegen(JOBS_ZIEL, js);
+    }).then(function () { jobsStand = daten; });
+    /* Fest hinterlegter Text in den Seiten, für Suchmaschinen und Browser ohne JavaScript */
+    JOBS_SEITEN.forEach(function (x) {
+      kette = kette.then(function () {
+        return holen(z.repo, z.schluessel, x[0]).then(function (html) {
+          var treffer = 0, neuHtml = html.replace(/(<!-- Stellen Anfang -->)[\s\S]*?(<!-- Stellen Ende -->)/, function (_, a, e) {
+            treffer++;
+            return a + window.JOBS[x[1]](liste) + e;
+          });
+          if (!treffer) throw new Fehler("");
+          return ablegen(x[0], neuHtml);
+        }).catch(function () { offenGeblieben.push(x[0]); });
+      });
+    });
+    kette.then(function () {
+      jobs = jobs.filter(function (j) { if (j.weg) { j.box.remove(); j.zurueck.remove(); } return !j.weg; });
+      if (offenGeblieben.length) melde("Gespeichert. Die Website zeigt in wenigen Minuten die neuen Jobs. Nur der fest hinterlegte Text für Suchmaschinen ließ sich nicht ändern (" + offenGeblieben.join(", ") + "). Speichern Sie bitte noch einmal.", "", b);
+      else if (!geaendert) melde("Die Jobs sind schon genau so gespeichert. Es wurde nichts geändert.", "", b);
+      else melde("Gespeichert. In wenigen Minuten sind die Änderungen auf der Website zu sehen.", "gut", b);
+    }).catch(function (f) { melde(fehlertext(f), "fehler", b); }).then(function () { sperren(false); });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     zeitenAufbauen();
+    jobsAufbauen();
     var h = window.HINWEIS || {};
     $("hinweis-aktiv").checked = !!h.aktiv;
     $("hinweis-text").value = h.text || "";
@@ -380,6 +499,7 @@
       if (laeuft) return;
       if (e.submitter === $("hinweis-senden")) hinweisSenden();
       else if (e.submitter === $("zeiten-senden")) zeitenSenden();
+      else if (e.submitter === $("jobs-senden")) jobsSenden();
       else if (e.submitter === $("senden")) wochenblattSenden();
     });
     /* Eingabetaste soll nichts versehentlich veröffentlichen */
